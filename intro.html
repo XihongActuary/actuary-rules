@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>制度库介绍与使用指南 · 保险精算制度库</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .it-panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; margin-bottom: 18px; }
+  .it-title { font-family: var(--serif); font-size: 19px; color: var(--ink); margin-bottom: 14px; }
+  .it-title .no { color: var(--red); margin-right: 8px; }
+  .it-panel p { font-size: 14.5px; color: var(--ink-2); line-height: 1.9; margin: 8px 0; }
+  .it-panel b { color: var(--ink); }
+  .it-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  .it-table th { text-align: left; padding: 9px 10px; border-bottom: 2px solid var(--line); color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+  .it-table td { padding: 9px 10px; border-bottom: 1px dashed var(--line); color: var(--ink); line-height: 1.7; vertical-align: top; }
+  .it-table td:first-child { white-space: nowrap; font-family: var(--serif); }
+  .it-chain { display: flex; gap: 0; margin: 14px 0 6px; flex-wrap: wrap; }
+  .it-step { flex: 1 1 200px; min-width: 200px; background: #faf7ef; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 4px; }
+  .it-step .st-t { font-family: var(--serif); font-size: 16px; color: var(--red); margin-bottom: 6px; }
+  .it-step .st-d { font-size: 13.5px; color: var(--ink-2); line-height: 1.8; }
+  .it-quote { border-left: 3px solid var(--amber); padding: 6px 14px; background: #faf7ef; border-radius: 0 8px 8px 0; font-size: 14px; color: var(--ink-2); line-height: 1.9; margin: 12px 0; }
+</style>
+</head>
+<body>
+<button class="navbtn" onclick="location.href='index.html'">← 返回制度库</button>
+<aside class="side">
+  <div class="brand">
+    <div class="logo">保险精算制度库</div>
+    <div class="slogan">不推销，只讲逻辑——<br>用数据讲保险 · 用真心做科普</div>
+  </div>
+  <nav class="nav">
+    <div class="grp">本 页</div>
+    <a href="#purpose">建库目的</a>
+    <a href="#modules">模块总览</a>
+    <a href="#usage">使用指南</a>
+    <a href="#data">数据口径</a>
+    <a href="#future">知识化路线</a>
+    <div class="grp">返 回</div>
+    <a href="index.html">制度库首页</a>
+  </nav>
+</aside>
+<main class="main">
+  <div class="kicker">XIHONG ACTUARY · REGULATION LIBRARY GUIDE</div>
+  <h1>制度库介绍与使用指南</h1>
+  <div class="sub">查询制度 · 掌握知识 · 转化为实践</div>
+
+  <div class="it-panel" id="purpose">
+    <div class="it-title"><span class="no">一</span>建库目的：从「查文件」到「会运用」</div>
+    <p>制度库不只是文件的集合。保险精算的日常工作中，制度散落在银保监/金监总局历年发文、精算规定、会计准则、报备模板之间，<b>找制度慢、辨新旧难、读完不会用</b>是三个真实痛点。本库针对这三点，把 372 条制度整理为可检索、可追溯、可学习的知识体系：</p>
+    <div class="it-chain">
+      <div class="it-step"><div class="st-t">第一步 · 查询制度</div><div class="st-d">按名称、文号、年份、分类秒查条目；每条附官方直链或本库 zip 归档，找得到、下得了。</div></div>
+      <div class="it-step"><div class="st-t">第二步 · 掌握知识</div><div class="st-d">新旧演变时间轴看清替代脉络；核心要点按经营视角结构化，定义/要求/约束/签字/职能一望而知。</div></div>
+      <div class="it-step"><div class="st-t">第三步 · 转化为实践</div><div class="st-d">专题知识包 + 智能查询 + 跨库知识融合，把制度要求落到定价、评估、ALM、偿付能力的具体动作上。</div></div>
+    </div>
+    <div class="it-quote">一句话：<b>查询是为了掌握，掌握是为了运用</b>——从查一条制度，到掌握一类知识，到形成一个动作。</div>
+  </div>
+
+  <div class="it-panel" id="modules">
+    <div class="it-title"><span class="no">二</span>模块总览</div>
+    <table class="it-table">
+      <tr><th>模块</th><th>做什么</th><th>怎么用</th></tr>
+      <tr><td>总览</td><td>全部现行制度按发布日期倒序，最新出台的在最前</td><td>每天看一眼顶部，新规不错过</td></tr>
+      <tr><td>分类导航</td><td>按大类浏览，支持年份过滤与状态筛选</td><td>系统性梳理某一领域时用</td></tr>
+      <tr><td>检索</td><td>名称 / 文号（如 保监发〔2020〕7号）/ 关键词全匹配</td><td>知道制度名或文号时直达</td></tr>
+      <tr><td>制度详情页</td><td>替代警示卡、演变时间轴、核心要点（五色标签）、归档下载、备注导读、跨库相关知识、相关专题</td><td>点任意条目进入，自上而下读完整知识层级</td></tr>
+      <tr><td>专题汇总</td><td>113 个预置专题知识卡：监管要点、数值表格、新旧替代说明</td><td>查「分红险」「实际资本」等主题词，秒出整理好的答案</td></tr>
+      <tr><td>智能查询</td><td>三层链路：专题包 → 实时 AI（需 Key）→ 全文检索兜底</td><td>用自然语言提问，永不空手而归</td></tr>
+      <tr><td>制度问答 AI</td><td>基于制度全文的问答助手（需配置 API Key 与阅读口令）</td><td>追问细节时使用</td></tr>
+      <tr><td>索引关联图</td><td>制度关系图谱：主题聚类 + 替代关系红线</td><td>想看清整个制度网络时用</td></tr>
+      <tr><td>新旧对比卡</td><td>重大变迁的「旧要求 vs 新要求」对照表：偿二代切换、IFRS17、预定利率、销售监管等</td><td>理解「切换不是换文件名，是换规则」时用</td></tr>
+      <tr><td>岗位学习路径</td><td>精算定价 / 评估 / ALM / 偿付能力四岗各一套制度阅读顺序与理由</td><td>新人入岗、换岗补课、系统学习时用</td></tr>
+      <tr><td>术语词典</td><td>56 个精算核心术语释义 + 反查出现条文（基于全文索引）</td><td>查术语→读释义→看哪些制度原文在用它</td></tr>
+      <tr><td>拓展资源导航</td><td>28 个外部权威信息源：监管机构、协会、国际精算组织（SOA/IFoA/IAA）、IFRS/IAIS 等国际准则、咨询与再保险研究（Swiss Re/Milliman/四大）</td><td>跳出本库看全局：国际对标、行业研究、备考进修时用</td></tr>
+      <tr><td>维护工作台</td><td>数据概览、条目编辑导出补丁、构建脚本指引、维护清单、变更订阅待入库清单</td><td>库主自查与维护时用</td></tr>
+    </table>
+  </div>
+
+  <div class="it-panel" id="usage">
+    <div class="it-title"><span class="no">三</span>使用指南</div>
+    <p><b>1 · 检索技巧。</b>输入制度全名或文号最准；按年份检索（如输入「2023」）列出当年全部发文；关键词建议用制度核心词（生命表、内含价值、偿付能力充足率）。</p>
+    <p><b>2 · 简介折叠。</b>每条制度下方有「简介」按钮，展开即见该制度核心信息的一句话概括；顶部工具栏可<b>一次展开/收起全部简介</b>，快速通览全库。</p>
+    <p><b>3 · 原文获取。</b>详情页优先给官方原文直链（中国政府网政策文件库）；无直链时提供「下载」按钮，一键打包本库归档的全部原文文档（zip）。</p>
+    <p><b>4 · 新旧对照。</b>已废止条目会自动弹出替代警示卡并直链新制度；详情页时间轴完整展示「旧 → 当前 → 新」演变路径。</p>
+    <p><b>5 · 口令门。</b>实时 AI 问答与跨库知识延伸需输入阅读口令（知识星球置顶帖或公众号后台回复「口令」）；检索、浏览、下载不受影响。</p>
+    <p><b>6 · 内部制度。</b>标注「内部」的条目仅本地可见、不触网，原文在工作区原始路径调阅。</p>
+  </div>
+
+  <div class="it-panel" id="data">
+    <div class="it-title"><span class="no">四</span>数据口径说明</div>
+    <p><b>来源。</b>制度条目来自本地汇总表的人工维护版本，逐条与监管发文核对文号与效力状态；官方直链经政府网 API 检索并通过标题+文号双重核验后录入。</p>
+    <p><b>效力状态。</b>「现行 / 已废止 / 不适用」三态；废止制度保留归档与替代链，便于历史对照。</p>
+    <p><b>要点标注。</b>核心要点由精算知识整理生成，手工精修条目与备注规则化提炼条目并存；数值、比例、文号均以制度原文为准。</p>
+    <p><b>免责。</b>本库仅供学习交流，不构成任何合规或投保建议；数据口径以官方发布为准。</p>
+  </div>
+
+  <div class="it-panel" id="future">
+    <div class="it-title"><span class="no">五</span>知识化路线（持续迭代）</div>
+    <p>制度库向知识库演进的方向：①新旧对比卡——重大制度变迁（偿二代一期→二期、IFRS17 切换）做「旧要求 vs 新要求」对照表；②学习路径——按岗位（精算/评估/ALM/偿付）推荐制度阅读顺序；③术语词典——制度里的精算术语一键释义并关联出现过的条文；④自测题库——把要点约束转化为情景判断题；⑤订阅提醒——关注领域有新发文时自动汇总。</p>
+    <div class="it-quote">知识库的终局不是「更多文件」，而是<b>让每一条制度都能被找到、被理解、被用上</b>。</div>
+  </div>
+
+  <footer class="colophon">保险精算制度库 · 西红精算 · 仅供学习交流 · 不构成任何合规或投保建议<br>知识星球 <a href="https://t.zsxq.com/Bs0tQ" target="_blank">t.zsxq.com/Bs0tQ</a></footer>
+</main>
+</body>
+</html>

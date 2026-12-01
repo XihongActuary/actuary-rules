@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新旧对比卡 · 保险精算制度库</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .cmp-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; margin-bottom: 22px; }
+  .cmp-title { font-family: var(--serif); font-size: 18.5px; color: var(--ink); margin-bottom: 6px; }
+  .cmp-tagline { font-size: 13.5px; color: var(--ink-2); line-height: 1.8; margin-bottom: 14px; border-left: 3px solid var(--amber); padding-left: 12px; background: #faf7ef; border-radius: 0 8px 8px 0; padding-top: 4px; padding-bottom: 4px; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 13.8px; }
+  .cmp-table th { text-align: left; padding: 9px 12px; border-bottom: 2px solid var(--line); font-size: 13px; white-space: nowrap; }
+  .cmp-table th.old { color: var(--red); width: 40%; }
+  .cmp-table th.new { color: var(--teal); width: 52%; }
+  .cmp-table td { padding: 10px 12px; border-bottom: 1px dashed var(--line); line-height: 1.8; vertical-align: top; color: var(--ink-2); }
+  .cmp-table td.dim { color: var(--ink); font-weight: 500; white-space: nowrap; font-size: 13px; }
+  .cmp-links { margin-top: 12px; }
+  .cmp-links a { display: inline-block; margin: 3px 8px 3px 0; padding: 4px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper-2); color: var(--ink-2); font-size: 12.5px; text-decoration: none; }
+  .cmp-links a:hover { color: var(--red); border-color: var(--red); }
+  .cmp-links a.old-l { border-left: 3px solid var(--red); }
+  .cmp-links a.new-l { border-left: 3px solid var(--teal); }
+  .cmp-links .grp-l { font-size: 12px; color: var(--ink-3); margin-right: 4px; }
+</style>
+</head>
+<body>
+<button class="navbtn" onclick="location.href='index.html'">← 返回制度库</button>
+<aside class="side">
+  <div class="brand">
+    <div class="logo">保险精算制度库</div>
+    <div class="slogan">不推销，只讲逻辑——<br>用数据讲保险 · 用真心做科普</div>
+  </div>
+  <nav class="nav">
+    <div class="grp">本 页</div>
+    <a href="#top">全部对照卡</a>
+    <div class="grp">返 回</div>
+    <a href="index.html">制度库首页</a>
+    <a href="paths.html">岗位学习路径</a>
+    <a href="terms.html">术语词典</a>
+    <a href="graph.html">索引关联图</a>
+    <a href="intro.html">制度库介绍</a>
+  </nav>
+</aside>
+<main class="main" id="top">
+  <div class="kicker">XIHONG ACTUARY · REGULATION COMPARISON</div>
+  <h1>新旧对比卡</h1>
+  <div class="sub">重大制度变迁的「旧要求 vs 新要求」对照——切换不是换文件名，是换规则。共 <b id="cmp-count">-</b> 张对照卡</div>
+  <div id="cmp-list"></div>
+
+  <footer class="colophon">保险精算制度库 · 西红精算 · 仅供学习交流 · 不构成任何合规或投保建议<br>数据口径以官方发布为准 · 知识星球 <a href="https://t.zsxq.com/Bs0tQ" target="_blank">t.zsxq.com/Bs0tQ</a></footer>
+</main>
+
+<script src="data.js"></script>
+<script src="compares.js"></script>
+<script>
+(function () {
+  var DATA = (window.INDEX_DATA || {}).entries || [];
+  var BY = {};
+  DATA.forEach(function (e) { BY[e.id] = e; });
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  var h = "";
+  (window.COMPARES || []).forEach(function (c) {
+    h += '<div class="cmp-card" id="cmp-' + esc(c.id) + '">' +
+      '<div class="cmp-title">' + esc(c.title) + "</div>" +
+      '<div class="cmp-tagline">' + esc(c.tagline) + "</div>" +
+      '<table class="cmp-table"><tr><th style="width:9%">维度</th><th class="old">旧要求</th><th class="new">新要求</th></tr>';
+    c.rows.forEach(function (r) {
+      h += "<tr><td class=\"dim\">" + esc(r.dim) + "</td><td>" + esc(r.old) + "</td><td>" + esc(r.new) + "</td></tr>";
+    });
+    h += "</table>";
+    var links = "";
+    if (c.old_ids && c.old_ids.length) {
+      links += '<span class="grp-l">旧制度：</span>';
+      links += c.old_ids.map(function (id) {
+        var e = BY[id];
+        return e ? '<a class="old-l" href="detail.html?id=' + id + '">' + esc(e.name.length > 22 ? e.name.slice(0, 22) + "…" : e.name) + "</a>" : "";
+      }).join("");
+      links += "<br>";
+    }
+    if (c.new_ids && c.new_ids.length) {
+      links += '<span class="grp-l">新制度：</span>';
+      links += c.new_ids.map(function (id) {
+        var e = BY[id];
+        return e ? '<a class="new-l" href="detail.html?id=' + id + '">' + esc(e.name.length > 22 ? e.name.slice(0, 22) + "…" : e.name) + "</a>" : "";
+      }).join("");
+    }
+    h += '<div class="cmp-links">' + links + "</div></div>";
+  });
+  document.getElementById("cmp-list").innerHTML = h;
+  document.getElementById("cmp-count").textContent = (window.COMPARES || []).length;
+})();
+</script>
+</body>
+</html>

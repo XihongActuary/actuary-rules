@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>维护工作台 · 保险精算制度库</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .wb-grid { display: table; width: 100%; border-spacing: 0; }
+  .wb-row { display: table-row; }
+  .wb-cell { display: table-cell; vertical-align: top; padding: 4px; }
+  .wb-panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .wb-title { font-family: var(--serif); font-size: 17px; color: var(--ink); margin-bottom: 12px; }
+  .wb-stat { display: inline-block; min-width: 150px; margin: 6px 14px 6px 0; padding: 10px 14px; background: #faf7ef; border: 1px solid var(--line); border-radius: 8px; }
+  .wb-stat .n { font-size: 22px; font-family: var(--serif); color: var(--red); }
+  .wb-stat .l { font-size: 12.5px; color: #8a8578; }
+  .wb-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .wb-toolbar button { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 14px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .wb-toolbar button.on { border-color: var(--red); color: var(--red); background: #fbe9e7; }
+  .wb-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .wb-table th { text-align: left; padding: 7px 8px; border-bottom: 2px solid var(--line); color: var(--ink-2); font-size: 12.5px; white-space: nowrap; }
+  .wb-table td { padding: 7px 8px; border-bottom: 1px dashed var(--line); color: var(--ink); }
+  .wb-table tr.hl td { background: #fdf6ee; }
+  .wb-flag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; margin-right: 4px; }
+  .f-note { background: #faeeda; color: #854f0b; }
+  .f-vp { background: #e1f5ee; color: #0f6e56; }
+  .f-off { background: #e6f1fb; color: #185fa5; }
+  .f-dead { background: #eee; color: #666; }
+  .wb-editor textarea { width: 100%; box-sizing: border-box; min-height: 160px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; line-height: 1.7; font-family: inherit; background: #fffdf8; color: var(--ink); }
+  .wb-editor .btnrow2 { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .wb-editor .btn2 { background: var(--teal); color: #fff; border: none; border-radius: 6px; padding: 8px 18px; font-size: 13.5px; cursor: pointer; }
+  .wb-editor .btn2.gray { background: #8a8578; }
+  .wb-log { font-size: 12.5px; color: #8a8578; margin-top: 8px; white-space: pre-wrap; }
+  .wb-script { background: #2b2a26; color: #e8e2d4; padding: 10px 14px; border-radius: 8px; font-size: 12.5px; margin: 8px 0; overflow-x: auto; white-space: pre; font-family: Consolas, monospace; }
+  .wb-check label { display: block; padding: 6px 0; font-size: 14px; color: var(--ink); border-bottom: 1px dashed var(--line); }
+</style>
+</head>
+<body>
+<button class="navbtn" onclick="location.href='index.html'">← 返回制度库</button>
+<aside class="side">
+  <div class="brand">
+    <div class="logo">维护工作台</div>
+    <div class="slogan">本知识库的管理维护<br>仅供西红精算本人使用</div>
+  </div>
+  <nav class="nav">
+    <div class="grp">工 作 台</div>
+    <a href="#overview">数据概览</a>
+    <a href="#manage">条目管理</a>
+    <a href="#build">构建与脚本</a>
+    <a href="#check">维护清单</a>
+    <div class="grp">返 回</div>
+    <a href="index.html">制度库首页</a>
+  </nav>
+</aside>
+<main class="main">
+  <div class="kicker">XIHONG ACTUARY · MAINTENANCE WORKBENCH</div>
+  <h1>维护工作台</h1>
+  <div class="sub">数据概览 · 条目编辑 · 构建指引 · 维护清单</div>
+
+  <div class="wb-panel" id="overview">
+    <div class="wb-title">一、数据概览</div>
+    <div id="wb-stats"></div>
+    <div class="wb-log" id="wb-datainfo"></div>
+  </div>
+
+  <div class="wb-panel" id="manage">
+    <div class="wb-title">二、条目管理（编辑备注 / 核心要点，导出补丁后交回合并）</div>
+    <div class="wb-toolbar">
+      <button id="f-all" class="on">全部</button>
+      <button id="f-nonote">缺备注</button>
+      <button id="f-novp">缺核心要点</button>
+      <button id="f-nooff">缺官方直链</button>
+      <button id="f-dead">已废止</button>
+      <input id="wb-q" type="text" placeholder="按名称 / 文号 / id 检索" style="margin-left:auto; padding:6px 12px; border:1px solid var(--line); border-radius:6px; font-size:13px;">
+    </div>
+    <div style="max-height:420px; overflow:auto;">
+      <table class="wb-table" id="wb-table">
+        <thead><tr><th>id</th><th>制度名称</th><th>文号</th><th>状态</th><th>数据完整度</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="wb-panel wb-editor" id="wb-editor" style="display:none; margin-top:14px;">
+      <div class="wb-title" id="we-title"></div>
+      <div style="font-size:13px; color:var(--ink-2); margin-bottom:6px;">备注导读（note）</div>
+      <textarea id="we-note"></textarea>
+      <div style="font-size:13px; color:var(--ink-2); margin:10px 0 6px;">核心要点（viewpoints，JSON 格式：视角 → [{t:标签, v:内容}]）</div>
+      <textarea id="we-vp"></textarea>
+      <div class="btnrow2">
+        <button class="btn2" id="we-save">暂存到本机</button>
+        <button class="btn2 gray" id="we-export">导出全部暂存补丁（patches.json）</button>
+        <button class="btn2 gray" id="we-clear">清空暂存</button>
+      </div>
+      <div class="wb-log" id="we-log"></div>
+    </div>
+  </div>
+
+  <div class="wb-panel" id="build">
+    <div class="wb-title">三、构建与脚本指引</div>
+    <p style="font-size:14px; color:var(--ink-2); line-height:1.8;">以下脚本均在项目根目录 <b>保险精算制度/</b> 下用 Python 运行（由 WorkBuddy 代跑即可）：</p>
+    <div class="wb-script">build.py                 # 全量构建：xlsx 源 → entries → zip 打包 → data.js / topics.js / fulltext.js
+gen_viewpoints.py        # 合并手工四批要点 → viewpoints.json / viewpoints.js
+gen_viewpoints_auto.py   # 从备注规则化提炼要点，补齐未标注制度
+gen_topics.py            # DeepSeek 生成专题知识卡（需余额；本地模型设 LLM_BASE_URL/LLM_MODEL）
+fetch_official_links.py  # 政府网 API 抓官方直链（断点续跑）
+merge_cards.py           # 专题卡校验合并
+dump_pending.py          # 导出待生成专题的紧凑语料</div>
+    <p style="font-size:14px; color:var(--ink-2); line-height:1.8;">改动数据文件（entries/*.json）后重跑 <b>build.py</b> 即全量同步到 site/；只改要点可单跑 viewpoints 系列。新增源制度：更新 xlsx 汇总表后重跑 build.py。</p>
+  </div>
+
+  <div class="wb-panel" id="check">
+    <div class="wb-title">四、维护清单</div>
+    <div class="wb-check" id="wb-check"></div>
+    <div class="wb-log">勾选状态自动保存到本机浏览器。</div>
+  </div>
+
+  <div class="wb-panel" id="pending">
+    <div class="wb-title">五、变更订阅 · 待入库清单</div>
+    <p style="font-size:14px; color:var(--ink-2); line-height:1.8;">定期运行 <b>check_new_gov.py</b> 抓取中国政府网政策文件库近月新发文，与库内自动比对（文号核心 + 名称模糊匹配），未被覆盖的新发文进入下方清单。确认入库后：下载原文 → 更新 xlsx 汇总表 → 重跑 build.py。</p>
+    <div class="wb-log" id="wb-pending"></div>
+  </div>
+
+  <footer class="colophon">维护工作台 · 西红精算 · 仅供学习交流</footer>
+</main>
+<script src="data.js"></script>
+<script src="viewpoints.js"></script>
+<script src="topics.js"></script>
+<script src="pending.js"></script>
+<script>
+(function () {
+  var ES = DATA.entries;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  // ---------- 一、概览 ----------
+  (function () {
+    var cur = ES.filter(function (e) { return e.status === "现行"; }).length;
+    var dead = ES.filter(function (e) { return e.status === "废止"; }).length;
+    var internal = ES.filter(function (e) { return e.track === "internal"; }).length;
+    var note = ES.filter(function (e) { return e.note; }).length;
+    var vp = Object.keys(window.VIEWPOINTS || {}).length;
+    var off = ES.filter(function (e) { return e.official_url; }).length;
+    var zip = ES.filter(function (e) { return e.download; }).length;
+    var rep = ES.filter(function (e) { return e.replaced_by; }).length;
+    var tp = (window.TOPICS || []).length;
+    function s(n, l, r) { return '<div class="wb-stat"><div class="n"' + (r ? ' style="color:' + r + '"' : "") + ">" + n + '</div><div class="l">' + l + "</div></div>"; }
+    $("wb-stats").innerHTML =
+      s(ES.length, "制度条目") + s(cur, "现行") + s(dead, "已废止留档", "#8a8578") + s(internal, "内部制度") +
+      s(note, "有备注导读", note === ES.length - 6 ? "#0f6e56" : "#b53d2e") + s(vp, "有核心要点", vp === ES.length - 6 ? "#0f6e56" : "#b53d2e") +
+      s(off, "官方直链") + s(zip, "zip 归档") + s(rep, "替代链标注") + s(tp, "专题知识卡");
+    $("wb-datainfo").textContent = "数据生成标记：" + DATA.generated + "（仅内部记录，前端不再展示）";
+  })();
+
+  // ---------- 二、条目管理 ----------
+  var patches = {};
+  try { patches = JSON.parse(localStorage.getItem("wb-patches") || "{}"); } catch (e) { patches = {}; }
+  var filterMode = "all", kw = "";
+  function flags(e) {
+    var f = "";
+    if (!e.note) f += '<span class="wb-flag f-note">缺备注</span>';
+    if (!(window.VIEWPOINTS || {})[e.id]) f += '<span class="wb-flag f-vp">缺要点</span>';
+    if (!e.official_url && e.track === "public") f += '<span class="wb-flag f-off">缺直链</span>';
+    if (e.status === "废止") f += '<span class="wb-flag f-dead">废止</span>';
+    return f || '<span class="wb-flag" style="background:#e1f5ee;color:#0f6e56">齐备</span>';
+  }
+  function rows() {
+    return ES.filter(function (e) {
+      if (filterMode === "nonote" && e.note) return false;
+      if (filterMode === "novp" && (window.VIEWPOINTS || {})[e.id]) return false;
+      if (filterMode === "nooff" && (e.official_url || e.track === "internal")) return false;
+      if (filterMode === "dead" && e.status !== "废止") return false;
+      if (kw) {
+        var s = (e.id + e.name + (e.docno || "")).toLowerCase();
+        if (s.indexOf(kw) < 0) return false;
+      }
+      return true;
+    });
+  }
+  function renderTable() {
+    var arr = rows();
+    $("wb-table").querySelector("tbody").innerHTML = arr.map(function (e) {
+      var p = patches[e.id];
+      return '<tr data-id="' + e.id + '"' + (p ? ' class="hl"' : "") + "><td>" + e.id + "</td><td>" + esc(e.name) +
+        "</td><td>" + esc(e.docno || "—") + "</td><td>" + esc(e.status) + "</td><td>" + flags(e) +
+        "</td><td>" + (p ? '<span class="wb-flag f-note">已暂存</span>' : '<button style="font-size:12px;padding:2px 10px;cursor:pointer">编辑</button>') + "</td></tr>";
+    }).join("") || "<tr><td colspan=6>无匹配条目</td></tr>";
+  }
+  $("wb-table").addEventListener("click", function (ev) {
+    var tr = ev.target.closest("tr[data-id]");
+    if (!tr) return;
+    openEditor(tr.getAttribute("data-id"));
+  });
+  function openEditor(id) {
+    var e = ES.filter(function (x) { return x.id === id; })[0];
+    if (!e) return;
+    $("wb-editor").style.display = "";
+    $("we-title").textContent = "编辑：" + e.name + "（" + id + "）";
+    var vpd = (window.VIEWPOINTS || {})[id];
+    var v = {};
+    if (vpd) Object.keys(vpd).forEach(function (k) { if (k !== "_auto") v[k] = vpd[k]; });
+    $("we-note").value = e.note || "";
+    $("we-vp").value = Object.keys(v).length ? JSON.stringify(v, null, 2) : "";
+    $("we-log").textContent = "编辑后点「暂存到本机」，全部改完点「导出补丁」，把 patches.json 交回 WorkBuddy 合并进 entries/。";
+    $("wb-editor").scrollIntoView({ behavior: "smooth" });
+    $("we-save").onclick = function () {
+      try { JSON.parse($("we-vp").value || "{}"); } catch (err) { $("we-log").textContent = "✗ 核心要点 JSON 解析失败：" + err.message; return; }
+      patches[id] = { name: e.name, note: $("we-note").value, viewpoints: JSON.parse($("we-vp").value || "{}") };
+      localStorage.setItem("wb-patches", JSON.stringify(patches));
+      $("we-log").textContent = "✓ 已暂存（" + Object.keys(patches).length + " 条待导出）";
+      renderTable();
+    };
+  }
+  $("we-export").onclick = function () {
+    var blob = new Blob([JSON.stringify(patches, null, 1)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "patches.json";
+    a.click();
+  };
+  $("we-clear").onclick = function () {
+    if (!confirm("清空全部暂存补丁？")) return;
+    patches = {}; localStorage.removeItem("wb-patches"); renderTable();
+    $("we-log").textContent = "已清空。";
+  };
+  [["f-all", "all"], ["f-nonote", "nonote"], ["f-novp", "novp"], ["f-nooff", "nooff"], ["f-dead", "dead"]].forEach(function (p) {
+    $(p[0]).onclick = function () {
+      filterMode = p[1];
+      Array.prototype.forEach.call($("f-all").parentNode.querySelectorAll("button"), function (b) { b.classList.remove("on"); });
+      this.classList.add("on");
+      renderTable();
+    };
+  });
+  $("wb-q").addEventListener("input", function () { kw = this.value.trim().toLowerCase(); renderTable(); });
+
+  // ---------- 四、维护清单 ----------
+  var CHECK = [
+    "源 xlsx 汇总表有新增/修订制度 → 重跑 build.py",
+    "新制度有替代关系 → 汇总表「已废止」sheet 填 replaced_by，重跑 build.py",
+    "新条目缺备注导读 → 在工作台编辑或让 WorkBuddy 批量生成",
+    "官方直链补抓 → 重跑 fetch_official_links.py（断点续跑）",
+    "专题知识卡扩容 → gen_topics.py（DeepSeek 余额充足时）",
+    "发布前全量构建 → build.py + 语法自检（node --check site/*.js）",
+    "部署上线 → 向 WorkBuddy 提供 GITHUB_TOKEN 推 XihongActuary/actuary-rules",
+    "季度复核 → 废止制度是否新增、替代链是否断链、zip 是否齐全"
+  ];
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem("wb-check") || "{}"); } catch (e) { done = {}; }
+  $("wb-check").innerHTML = CHECK.map(function (c, i) {
+    return '<label><input type="checkbox" data-i="' + i + '"' + (done[i] ? " checked" : "") + "> " + esc(c) + "</label>";
+  }).join("");
+  $("wb-check").addEventListener("change", function (ev) {
+    var i = ev.target.getAttribute("data-i");
+    if (i != null) { done[i] = ev.target.checked; localStorage.setItem("wb-check", JSON.stringify(done)); }
+  });
+
+  // ---------- 五、变更订阅待入库清单 ----------
+  (function () {
+    var P = window.PENDING || {};
+    var box = $("wb-pending");
+    var pend = P.pending || [];
+    var h = "上次比对：<b>" + esc(P.checked_at || "—") + "</b>（扫描 " + (P.total_scanned || 0) + " 条近月发文）";
+    if (!pend.length) {
+      h += "<br>✓ 无待入库新发文——库内制度与政府文库近月发布已对齐。下次比对由自动化每周一自动运行，或随时让 WorkBuddy 手动跑 check_new_gov.py。";
+    } else {
+      h += "<br><table class=\"wb-table\" style=\"margin-top:8px\"><tr><th>发布日期</th><th>名称</th><th>文号</th><th>链接</th></tr>";
+      pend.forEach(function (it) {
+        h += "<tr><td>" + esc(it.pubtime) + "</td><td>" + esc(it.title) + "</td><td>" + esc(it.docno || "—") +
+          "</td><td><a href=\"" + esc(it.url) + "\" target=\"_blank\" rel=\"noopener\">原文</a></td></tr>";
+      });
+      h += "</table>";
+    }
+    box.innerHTML = h;
+  })();
+
+  renderTable();
+})();
+</script>
+</body>
+</html>

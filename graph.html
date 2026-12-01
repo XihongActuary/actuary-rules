@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>制度知识关联图 · 保险精算制度库 · 西红精算</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .gwrap { padding: 22px 28px 40px; }
+  .g-title { font-family: var(--serif); font-size: 22px; }
+  .g-sub { color: var(--ink-3); font-size: 13.5px; margin: 6px 0 14px; line-height: 1.6; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 14px; }
+  .lg-item { cursor: pointer; font-size: 13px; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fffdf8; }
+  .lg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+  .lg-item.dim { opacity: .35; }
+  .lg-item.active { border-color: var(--red); }
+  #graph { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: #fffdf8; display: block; }
+  .g-node { cursor: pointer; }
+  .g-node:hover circle { stroke: #b53d2e; stroke-width: 2.5; }
+  .g-node:hover text { fill: #b53d2e; }
+  .g-edge { stroke: #c9755f; stroke-width: 1; }
+  .g-tip { font-size: 12px; fill: var(--ink-2); pointer-events: none; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <a href="index.html" style="color:inherit;text-decoration:none">← 保险精算制度库</a>
+    <span class="sub">用数据讲保险 · 用真心做科普</span>
+  </div>
+  <nav class="nav">
+    <a href="index.html">返回检索</a>
+    <a href="xihong.html">关于西红精算</a>
+  </nav>
+</header>
+
+<div class="gwrap">
+  <div class="g-title">制度知识关联图</div>
+  <div class="g-sub">节点＝制度（按主题聚类着色）；红线＝替代关系（旧制度 → 新制度）；点击节点查看制度详情；点击图例可聚焦某一主题。</div>
+  <div class="legend" id="legend"></div>
+  <svg id="graph" viewBox="0 0 1400 1000" role="img"></svg>
+</div>
+
+<footer class="colophon">
+  <p>数据来源：金融监管总局及原银保监会/保监会公开监管制度 · 仅供学习研究，不构成任何合规意见</p>
+  <p>西红精算 · <a href="xihong.html">关于我们</a> · <a href="https://t.zsxq.com/Bs0tQ" target="_blank" rel="noopener">知识星球</a></p>
+</footer>
+
+<script src="graph-data.js"></script>
+<script src="graph.js"></script>
+</body>
+</html>

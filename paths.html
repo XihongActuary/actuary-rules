@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>岗位学习路径 · 保险精算制度库</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .path-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .path-tab { padding: 8px 18px; border-radius: 20px; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-2); font-size: 13.5px; cursor: pointer; }
+  .path-tab.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .path-desc { font-size: 14px; color: var(--ink-2); line-height: 1.9; background: #faf7ef; border-left: 3px solid var(--amber); padding: 8px 14px; border-radius: 0 8px 8px 0; margin-bottom: 18px; }
+  .path-list { border-top: 1px solid var(--line); }
+  .p-step { display: flex; gap: 14px; padding: 15px 6px; border-bottom: 1px dashed var(--line); align-items: flex-start; }
+  .p-no { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--dark); color: #f5f1e6; font-family: var(--serif); font-size: 15px; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .p-main { flex: 1; }
+  .p-name { font-size: 14.8px; color: var(--ink); font-weight: 500; text-decoration: none; }
+  .p-name:hover { color: var(--red); }
+  .p-why { margin-top: 4px; font-size: 13px; color: var(--ink-2); line-height: 1.75; }
+  .p-meta { margin-top: 4px; font-size: 12px; color: var(--ink-3); }
+  .p-tip { margin-top: 18px; font-size: 13px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<button class="navbtn" onclick="location.href='index.html'">← 返回制度库</button>
+<aside class="side">
+  <div class="brand">
+    <div class="logo">保险精算制度库</div>
+    <div class="slogan">不推销，只讲逻辑——<br>用数据讲保险 · 用真心做科普</div>
+  </div>
+  <nav class="nav">
+    <div class="grp">本 页</div>
+    <a href="#top">全部岗位</a>
+    <div class="grp">返 回</div>
+    <a href="index.html">制度库首页</a>
+    <a href="compare.html">新旧对比卡</a>
+    <a href="terms.html">术语词典</a>
+    <a href="graph.html">索引关联图</a>
+    <a href="intro.html">制度库介绍</a>
+  </nav>
+</aside>
+<main class="main" id="top">
+  <div class="kicker">XIHONG ACTUARY · LEARNING PATH</div>
+  <h1>岗位学习路径</h1>
+  <div class="sub">四个岗位各一套制度阅读顺序——不是「全读一遍」，是「按岗位读完该读的」</div>
+
+  <div class="path-tabs" id="p-tabs"></div>
+  <div class="path-desc" id="p-desc"></div>
+  <div class="path-list" id="p-list"></div>
+  <div class="p-tip">阅读建议：每读一条，点进详情页先看「制度核心要点」，再点官方原文或归档下载精读全文；读完一条回到本页继续。核心要点里的「定义 / 要求 / 约束 / 签字 / 职能」标签，就是你岗位要用的东西。</div>
+
+  <footer class="colophon">保险精算制度库 · 西红精算 · 仅供学习交流 · 不构成任何合规或投保建议<br>数据口径以官方发布为准 · 知识星球 <a href="https://t.zsxq.com/Bs0tQ" target="_blank">t.zsxq.com/Bs0tQ</a></footer>
+</main>
+
+<script src="data.js"></script>
+<script src="paths-data.js"></script>
+<script>
+(function () {
+  var DATA = (window.INDEX_DATA || {}).entries || [];
+  var BY = {};
+  DATA.forEach(function (e) { BY[e.id] = e; });
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  var PATHS = window.PATHS || [];
+  var cur = 0;
+
+  var tabs = document.getElementById("p-tabs");
+  tabs.innerHTML = PATHS.map(function (p, i) {
+    return '<button class="path-tab' + (i === 0 ? " on" : "") + '" data-i="' + i + '">' + esc(p.role) + "（" + p.steps.length + " 条）</button>";
+  }).join("");
+
+  tabs.addEventListener("click", function (ev) {
+    var b = ev.target.closest(".path-tab");
+    if (!b) return;
+    cur = parseInt(b.getAttribute("data-i"), 10);
+    Array.prototype.forEach.call(tabs.children, function (c, i) { c.className = "path-tab" + (i === cur ? " on" : ""); });
+    render();
+  });
+
+  function render() {
+    var p = PATHS[cur];
+    document.getElementById("p-desc").textContent = "路径逻辑：" + p.desc;
+    var h = "";
+    p.steps.forEach(function (s, i) {
+      var e = BY[s.id] || {};
+      h += '<div class="p-step"><div class="p-no">' + (i + 1) + "</div><div class=\"p-main\">" +
+        '<a class="p-name" href="detail.html?id=' + s.id + '">' + esc(s.name) + "</a>" +
+        '<div class="p-why">' + esc(s.why) + "</div>" +
+        '<div class="p-meta">' + esc(e.docno || "—") + (e.date ? "｜" + esc(e.date) : "") + (e.status === "废止" ? "｜已废止（历史沿革）" : "") + "</div>" +
+        "</div></div>";
+    });
+    document.getElementById("p-list").innerHTML = h;
+  }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拓展资源导航 · 保险精算制度库</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .res-cat { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .res-tab { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-2); font-size: 13px; cursor: pointer; }
+  .res-tab.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .res-group-title { font-family: var(--serif); font-size: 18px; color: var(--ink); margin: 26px 0 12px; padding-left: 10px; border-left: 4px solid var(--red); }
+  .res-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+  .res-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .res-t { font-family: var(--serif); font-size: 16.5px; color: var(--ink); }
+  .res-domain { font-size: 12px; color: var(--ink-3); font-family: monospace; background: var(--paper-2); padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); }
+  .res-d { margin-top: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.85; }
+  .res-go { display: inline-block; margin-top: 10px; padding: 4px 16px; border: 1px solid var(--teal); border-radius: 18px; color: var(--teal); font-size: 13px; text-decoration: none; }
+  .res-go:hover { background: var(--teal); color: #fff; }
+  .res-count { font-size: 12.5px; color: var(--ink-3); margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<button class="navbtn" onclick="location.href='index.html'">← 返回制度库</button>
+<aside class="side">
+  <div class="brand">
+    <div class="logo">保险精算制度库</div>
+    <div class="slogan">不推销，只讲逻辑——<br>用数据讲保险 · 用真心做科普</div>
+  </div>
+  <nav class="nav">
+    <div class="grp">本 页</div>
+    <a href="#top">全部资源</a>
+    <div class="grp">返 回</div>
+    <a href="index.html">制度库首页</a>
+    <a href="compare.html">新旧对比卡</a>
+    <a href="paths.html">岗位学习路径</a>
+    <a href="terms.html">术语词典</a>
+    <a href="intro.html">制度库介绍</a>
+  </nav>
+</aside>
+<main class="main" id="top">
+  <div class="kicker">XIHONG ACTUARY · RESOURCE MAP</div>
+  <h1>拓展资源导航</h1>
+  <div class="sub">监管 · 协会 · 国际精算组织 · 国际准则 · 咨询与再保险——制度库之外的 28 个权威信息源，标明「看什么」，直达不用迷路</div>
+
+  <div class="searchbar">
+    <input id="rq" type="text" placeholder="按名称或描述检索，如：SOA、IFRS、偿付能力、再保险、协会">
+  </div>
+  <div class="res-cat" id="r-cats"></div>
+  <div class="res-count" id="r-count"></div>
+  <div id="r-list"></div>
+
+  <footer class="colophon">保险精算制度库 · 西红精算 · 仅供学习交流 · 不构成任何合规或投保建议<br>外部资源内容以各机构官方发布为准 · 知识星球 <a href="https://t.zsxq.com/Bs0tQ" target="_blank">t.zsxq.com/Bs0tQ</a></footer>
+</main>
+
+<script src="resources.js"></script>
+<script>
+(function () {
+  function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  var CAT = {};
+  window.RES_CATS.forEach(function (c) { CAT[c.id] = c; });
+  var curCat = "all";
+  var q = "";
+
+  function render() {
+    var list = window.RESOURCES.filter(function (r) {
+      if (curCat !== "all" && r.cat !== curCat) return false;
+      if (q) {
+        var hay = (r.name + r.desc + r.domain).toLowerCase();
+        if (hay.indexOf(q.toLowerCase()) < 0) return false;
+      }
+      return true;
+    });
+    $("r-count").textContent = "共 " + list.length + " 个资源" + (q ? "（匹配「" + q + "」）" : "") + " · 域名已于 2026-12-01 核实";
+    var h = "";
+    if (curCat === "all" && !q) {
+      window.RES_CATS.forEach(function (c) {
+        var items = list.filter(function (r) { return r.cat === c.id; });
+        if (!items.length) return;
+        h += '<div class="res-group-title" style="border-left-color:' + c.color + '">' + esc(c.name) + " · " + items.length + "</div>";
+        h += items.map(cardHTML).join("");
+      });
+    } else {
+      h = list.map(cardHTML).join("") || '<div style="padding:30px 0;color:var(--ink-3)">没有匹配的资源。</div>';
+    }
+    $("r-list").innerHTML = h;
+    function cardHTML(r) {
+      return '<div class="res-card"><div class="res-head"><span class="res-t">' + esc(r.name) + "</span>" +
+        '<span class="res-domain">' + esc(r.domain) + "</span>" +
+        '<span style="font-size:12px;color:' + CAT[r.cat].color + '">' + esc(CAT[r.cat].name) + "</span></div>" +
+        '<div class="res-d">' + esc(r.desc) + "</div>" +
+        '<a class="res-go" href="' + esc(r.url) + '" target="_blank" rel="noopener">打开官网 ↗</a></div>';
+    }
+  }
+  function $(id) { return document.getElementById(id); }
+
+  var cats = [{ id: "all", name: "全部" }].concat(window.RES_CATS);
+  $("r-cats").innerHTML = cats.map(function (c) {
+    return '<button class="res-tab' + (c.id === "all" ? " on" : "") + '" data-cat="' + c.id + '">' + esc(c.name) + "</button>";
+  }).join("");
+  $("r-cats").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".res-tab");
+    if (!b) return;
+    curCat = b.getAttribute("data-cat");
+    document.querySelectorAll(".res-tab").forEach(function (x) { x.classList.toggle("on", x === b); });
+    render();
+  });
+  $("rq").addEventListener("input", function (ev) { q = ev.target.value.trim(); render(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>精算术语词典 · 保险精算制度库</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .term-cat { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .term-tab { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-2); font-size: 13px; cursor: pointer; }
+  .term-tab.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .term-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 24px; margin-bottom: 14px; }
+  .term-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .term-t { font-family: var(--serif); font-size: 17.5px; color: var(--ink); }
+  .term-en { font-size: 12.5px; color: var(--ink-3); }
+  .term-tag { display: inline-block; padding: 2px 10px; border-radius: 16px; font-size: 11.5px; background: rgba(47,107,90,.1); border: 1px solid rgba(47,107,90,.4); color: var(--teal); }
+  .term-d { margin-top: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.85; }
+  .term-rel { margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
+  .term-rel b { color: var(--amber); font-weight: 400; }
+  .term-rel a { color: var(--teal); text-decoration: none; margin-right: 8px; }
+  .term-rel a:hover { color: var(--red); }
+  .term-refs { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 10px; }
+  .term-refs .tr-head { font-size: 12.5px; color: var(--amber); margin-bottom: 6px; }
+  .term-refs a { display: inline-block; margin: 2px 8px 2px 0; padding: 3px 11px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper-2); color: var(--ink-2); font-size: 12px; text-decoration: none; }
+  .term-refs a:hover { color: var(--red); border-color: var(--red); }
+  .term-refs .tr-none { font-size: 12.5px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<button class="navbtn" onclick="location.href='index.html'">← 返回制度库</button>
+<aside class="side">
+  <div class="brand">
+    <div class="logo">保险精算制度库</div>
+    <div class="slogan">不推销，只讲逻辑——<br>用数据讲保险 · 用真心做科普</div>
+  </div>
+  <nav class="nav">
+    <div class="grp">本 页</div>
+    <a href="#top">全部术语</a>
+    <div class="grp">返 回</div>
+    <a href="index.html">制度库首页</a>
+    <a href="compare.html">新旧对比卡</a>
+    <a href="paths.html">岗位学习路径</a>
+    <a href="graph.html">索引关联图</a>
+    <a href="intro.html">制度库介绍</a>
+  </nav>
+</aside>
+<main class="main" id="top">
+  <div class="kicker">XIHONG ACTUARY · GLOSSARY</div>
+  <h1>精算术语词典</h1>
+  <div class="sub">一键释义 + 反查条文：每个术语都列出「哪些制度原文里出现过它」——释义是理解，反查是运用</div>
+
+  <div class="searchbar">
+    <input id="tq" type="text" placeholder="按术语或释义检索，如：CSM、久期、分红实现率、准备金">
+  </div>
+  <div class="term-cat" id="t-cats"></div>
+  <div id="t-list"></div>
+
+  <footer class="colophon">保险精算制度库 · 西红精算 · 仅供学习交流 · 不构成任何合规或投保建议<br>数据口径以官方发布为准 · 知识星球 <a href="https://t.zsxq.com/Bs0tQ" target="_blank">t.zsxq.com/Bs0tQ</a></footer>
+</main>
+
+<script src="data.js"></script>
+<script src="terms.js"></script>
+<script src="fulltext.js"></script>
+<script>
+(function () {
+  var DATA = (window.INDEX_DATA || {}).entries || [];
+  var BY = {};
+  DATA.forEach(function (e) { BY[e.id] = e; });
+  var FT = window.FULLTEXT || {};
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  var TERMS = window.TERMS || [];
+  var cats = ["全部"].concat(Array.from(new Set(TERMS.map(function (t) { return t.tag; }))));
+  var curCat = "全部";
+  var kw = "";
+
+  document.getElementById("t-cats").innerHTML = cats.map(function (c) {
+    return '<button class="term-tab' + (c === curCat ? " on" : "") + '" data-c="' + esc(c) + '">' + esc(c) + "</button>";
+  }).join("");
+  document.getElementById("t-cats").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".term-tab");
+    if (!b) return;
+    curCat = b.getAttribute("data-c");
+    Array.prototype.forEach.call(document.getElementById("t-cats").children, function (c) {
+      c.className = "term-tab" + (c.getAttribute("data-c") === curCat ? " on" : "");
+    });
+    render();
+  });
+  document.getElementById("tq").addEventListener("input", function () { kw = this.value.trim(); render(); });
+
+  // 反查：术语在制度原文里出现的条目（按出现次数排序）
+  function findRefs(term) {
+    var keys = [term.t];
+    var paren = /\(([^)]+)\)/.exec(term.en || "");
+    if (paren) keys.push(paren[1]);
+    if (term.en) {
+      var base = term.en.split("(")[0].trim();
+      if (base && base.length <= 40) keys.push(base);
+    }
+    var out = [];
+    Object.keys(FT).forEach(function (id) {
+      var e = BY[id];
+      if (!e || e.track === "internal") return;
+      var text = FT[id];
+      if (!text) return;
+      var hits = 0;
+      keys.forEach(function (k) {
+        if (!k || k.length < 2) return;
+        var idx = 0, n = 0;
+        while ((idx = text.indexOf(k, idx)) !== -1) { n++; idx += k.length; if (n > 50) break; }
+        hits += n;
+      });
+      if (hits > 0) out.push({ id: id, name: e.name, hits: hits, status: e.status });
+    });
+    out.sort(function (a, b) { return b.hits - a.hits; });
+    return out.slice(0, 8);
+  }
+
+  function render() {
+    var list = TERMS.filter(function (t) {
+      if (curCat !== "全部" && t.tag !== curCat) return false;
+      if (!kw) return true;
+      return (t.t + t.en + t.d).indexOf(kw) !== -1;
+    });
+    var h = list.length ? "" : '<div class="hintline">没有命中术语，换个说法试试。</div>';
+    list.forEach(function (t) {
+      var refs = findRefs(t);
+      h += '<div class="term-card" id="term-' + esc(t.t) + '"><div class="term-head">' +
+        '<span class="term-t">' + esc(t.t) + "</span>" +
+        (t.en ? '<span class="term-en">' + esc(t.en) + "</span>" : "") +
+        '<span class="term-tag">' + esc(t.tag) + "</span></div>" +
+        '<div class="term-d">' + esc(t.d) + "</div>";
+      if (t.rel && t.rel.length) {
+        h += '<div class="term-rel"><b>相关术语：</b>' + t.rel.map(function (r) {
+          return '<a href="#term-' + esc(r) + '">' + esc(r) + "</a>";
+        }).join("") + "</div>";
+      }
+      h += '<div class="term-refs"><div class="tr-head">条文反查 · 出现在以下制度原文中（按出现频次）：</div>';
+      if (refs.length) {
+        h += refs.map(function (r) {
+          return '<a href="detail.html?id=' + r.id + '" title="出现 ' + r.hits + ' 次">' + esc(r.name.length > 26 ? r.name.slice(0, 26) + "…" : r.name) + (r.status === "废止" ? "（废止）" : "") + "</a>";
+        }).join("");
+      } else {
+        h += '<span class="tr-none">全文索引加载中或本库原文未收录该术语表述。</span>';
+      }
+      h += "</div></div>";
+    });
+    document.getElementById("t-list").innerHTML = h;
+  }
+  render();
+})();
+</script>
+</body>
+</html>

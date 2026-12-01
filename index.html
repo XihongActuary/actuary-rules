@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>保险精算制度库 · 西红精算</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button class="navbtn" onclick="document.querySelector('.side').classList.toggle('open')">☰ 目录</button>
+<aside class="side">
+  <div class="brand">
+    <div class="logo">保险精算制度库</div>
+    <div class="slogan">不推销，只讲逻辑——<br>用数据讲保险 · 用真心做科普</div>
+  </div>
+  <nav class="nav">
+    <div class="grp">检 索</div>
+    <a href="#" data-view="home" class="on">总览</a>
+    <a href="#" data-view="topics">专题汇总</a>
+    <a href="#" data-view="smart">智能查询</a>
+    <a href="#" data-view="qa">制度问答 AI</a>
+    <a href="compare.html">新旧对比卡</a>
+    <a href="paths.html">岗位学习路径</a>
+    <a href="terms.html">术语词典</a>
+    <a href="resources.html">拓展资源导航</a>
+    <div class="grp">分 类</div>
+    <div id="catnav"></div>
+    <div class="grp">关 于</div>
+    <a href="intro.html">制度库介绍与使用指南</a>
+    <a href="xihong.html">关于西红精算</a>
+  </nav>
+</aside>
+<main class="main">
+  <div class="kicker">XIHONG ACTUARY · REGULATION LIBRARY</div>
+  <h1>保险精算制度库</h1>
+  <div class="sub" id="gendate">制度检索 · 原文下载 · 专题汇总</div>
+
+  <div class="searchbar">
+    <input id="q" type="text" placeholder="按名称 / 文号 / 关键词检索，如：精算规定、生命表、保监发〔2020〕7号">
+    <select id="statussel">
+      <option value="">全部状态</option>
+      <option value="现行">现行</option>
+      <option value="废止">废止</option>
+    </select>
+  </div>
+  <div class="hintline" id="resultline"></div>
+  <div id="stats" class="stats"></div>
+  <div id="minigraph" class="minigraph" style="display:none" title="点击查看完整关联图"></div>
+  <div id="tabs" class="tabs" style="display:none"></div>
+  <div id="introbar" class="introbar" style="display:none">
+    <button id="expandall" type="button">▾ 展开全部简介</button>
+    <button id="collapseall" type="button">▸ 收起全部简介</button>
+    <span class="ib-tip">点「简介」看制度核心信息 · 点行进入详情页</span>
+  </div>
+  <div id="list" class="list"></div>
+  <div id="topics" style="display:none"></div>
+
+  <div id="smartview" style="display:none">
+    <div class="qa-box">
+      <div class="hintline" style="margin-bottom:10px">智能制度查询：输入问题，直接给出要点整理与制度清单（现行/废止分列）。热门问题秒出（预置知识包），长尾问题由 AI 精读原文后作答。</div>
+      <div class="qa-input">
+        <input id="smart-q" type="text" placeholder="如：产品附加费用率有什么要求？开展健康保险业务需要什么条件？C-ROSS II 偿付能力要求？">
+        <button class="btn primary" onclick="smartAsk()">查询</button>
+      </div>
+      <div class="hintline" id="smart-status"></div>
+      <div id="smart-out"></div>
+    </div>
+  </div>
+
+  <div id="qaview" style="display:none">
+    <div class="qa-box">
+      <div class="keybar">
+        模型端点：
+        <select id="qa-endpoint">
+          <option value="https://api.deepseek.com/v1/chat/completions|deepseek-chat">DeepSeek（deepseek-chat · 主力档）</option>
+          <option value="https://api.deepseek.com/v1/chat/completions|deepseek-flash">DeepSeek（deepseek-flash · 快速档）</option>
+          <option value="https://api.siliconflow.cn/v1/chat/completions|Qwen/Qwen2.5-7B-Instruct">硅基流动</option>
+          <option value="https://open.bigmodel.cn/api/paas/v4/chat/completions|glm-4-flash">智谱</option>
+          <option value="https://api.moonshot.cn/v1/chat/completions|moonshot-v1-8k">Moonshot</option>
+          <option value="https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions|qwen-turbo">通义千问</option>
+          <option value="http://localhost:11434/v1/chat/completions|qwen2.5:7b">Ollama 本地</option>
+        </select>
+        <input id="qa-key" type="password" placeholder="API Key（仅存本机 localStorage）" style="width:220px">
+        <button class="btn" onclick="saveKey()">保存</button>
+        <button class="btn" onclick="testConn()">测试连接</button>
+        <span id="keystate"></span>
+      </div>
+      <div class="qa-log" id="qalog"></div>
+      <div class="qa-input">
+        <input id="qa-q" type="text" placeholder="问制度：如「预定利率动态调整机制依据哪个文件」「生命表最新版是哪一版」">
+        <button class="btn primary" onclick="ask()">提问</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="colophon">保险精算制度库 · 西红精算 · 仅供学习交流 · 不构成任何合规或投保建议<br>数据口径以官方发布为准 · 知识星球 <a href="https://t.zsxq.com/Bs0tQ" target="_blank">t.zsxq.com/Bs0tQ</a></footer>
+</main>
+
+<div class="mask" id="mask" onclick="closeDetail()"></div>
+<div class="detail" id="detail"></div>
+
+<script src="data.js"></script>
+<script src="qa-kb.js"></script>
+<script src="topics.js"></script>
+<script src="graph-data.js"></script>
+<script src="kbnet.js"></script>
+<script src="config.local.js"></script>
+<script src="gate.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
