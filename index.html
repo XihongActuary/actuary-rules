@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>保险精算制度库 · 西红精算</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261202f">
 </head>
 <body>
 <button class="navbtn" onclick="document.querySelector('.side').classList.toggle('open')">☰ 目录</button>
 <aside class="side">
   <div class="brand">
     <div class="logo">保险精算制度库</div>
-    <div class="slogan">不推销，只讲逻辑——<br>用数据讲保险 · 用真心做科普</div>
+    <div class="slogan">用数据讲保险 · 用真心做科普</div>
   </div>
   <nav class="nav">
     <div class="grp">检 索</div>
@@ -45,11 +45,23 @@
   </div>
   <div class="hintline" id="resultline"></div>
   <div id="stats" class="stats"></div>
+  <div id="toolbox" class="toolbox" style="display:none">
+    <div class="tb-title">🧰 精算工具箱 <span>五大模块 · 嵌入 ALM / C-ROSS / IFRS17 知识体系</span></div>
+    <div class="tb-row">
+      <a href="modules.html#neglist"><b>🚫 负面清单</b><span>产品备案审查雷区逐条解读</span></a>
+      <a href="modules.html#plainqa"><b>💬 白话问答</b><span>77 条产品问答 Agent + 白话术语</span></a>
+      <a href="modules.html#pricing"><b>🧮 定价支持</b><span>监管规定速查 + CSM 精读 + 术语表</span></a>
+    </div>
+    <div class="tb-row">
+      <a href="metrics.html"><b>📊 监管指标库</b><span>41 张指标卡：公式 / 红线 / 口径 / 制度依据</span></a>
+      <a href="decision.html"><b>🧭 决策支持</b><span>9 个经营场景卡 + 制度体检红黄绿</span></a>
+      <a href="terms.html"><b>📖 术语词典</b><span>141 条术语 + 大白话 + 知识库深链</span></a>
+    </div>
+  </div>
   <div id="minigraph" class="minigraph" style="display:none" title="点击查看完整关联图"></div>
   <div id="tabs" class="tabs" style="display:none"></div>
   <div id="introbar" class="introbar" style="display:none">
-    <button id="expandall" type="button">▾ 展开全部简介</button>
-    <button id="collapseall" type="button">▸ 收起全部简介</button>
+    <button id="toggleall" type="button">▾ 展开全部简介</button>
     <span class="ib-tip">点「简介」看制度核心信息 · 点行进入详情页</span>
   </div>
   <div id="list" class="list"></div>
@@ -101,11 +113,12 @@
 
 <script src="data.js"></script>
 <script src="qa-kb.js"></script>
-<script src="topics.js"></script>
+<script src="topics.js?v=20261203a"></script>
 <script src="graph-data.js"></script>
 <script src="kbnet.js"></script>
 <script src="config.local.js"></script>
 <script src="gate.js"></script>
 <script src="app.js"></script>
+<script src="bgm.js?v=20261203a"></script>
 </body>
 </html>

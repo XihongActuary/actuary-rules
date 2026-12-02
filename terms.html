@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>精算术语词典 · 保险精算制度库</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261202f">
 <style>
   .term-cat { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
   .term-tab { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-2); font-size: 13px; cursor: pointer; }
@@ -15,6 +15,8 @@
   .term-en { font-size: 12.5px; color: var(--ink-3); }
   .term-tag { display: inline-block; padding: 2px 10px; border-radius: 16px; font-size: 11.5px; background: rgba(47,107,90,.1); border: 1px solid rgba(47,107,90,.4); color: var(--teal); }
   .term-d { margin-top: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.85; }
+  .term-plain { margin-top: 8px; border-left: 3px solid var(--amber); background: rgba(187,138,31,.07); border-radius: 0 8px 8px 0; padding: 8px 14px; font-size: 14.5px; color: var(--ink); line-height: 1.8; }
+  .term-plain .pl-k { display: inline-block; font-size: 11.5px; color: #fff; background: var(--amber); border-radius: 10px; padding: 1px 10px; margin-right: 10px; vertical-align: 1px; white-space: nowrap; }
   .term-rel { margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
   .term-rel b { color: var(--amber); font-weight: 400; }
   .term-rel a { color: var(--teal); text-decoration: none; margin-right: 8px; }
@@ -24,6 +26,21 @@
   .term-refs a { display: inline-block; margin: 2px 8px 2px 0; padding: 3px 11px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper-2); color: var(--ink-2); font-size: 12px; text-decoration: none; }
   .term-refs a:hover { color: var(--red); border-color: var(--red); }
   .term-refs .tr-none { font-size: 12.5px; color: var(--ink-3); }
+  .fx-block { margin-top: 12px; border-left: 3px solid var(--amber); background: var(--paper-2); border-radius: 0 8px 8px 0; padding: 10px 16px; }
+  .fx-label { font-size: 12px; color: var(--amber); letter-spacing: 2px; margin-bottom: 6px; }
+  .fx-formula { font-family: Consolas, Menlo, monospace; font-size: 13.5px; color: var(--ink); line-height: 1.9; white-space: pre-wrap; }
+  .fx-vars { margin-top: 6px; font-size: 12.5px; color: var(--ink-3); line-height: 1.9; }
+  .fx-ex { font-size: 13.5px; color: var(--ink-2); line-height: 1.9; }
+  .fx-row { margin-top: 10px; font-size: 13.5px; color: var(--ink-2); line-height: 1.85; }
+  .fx-k { display: inline-block; font-size: 12px; color: var(--amber); border: 1px solid rgba(187,138,31,.4); border-radius: 12px; padding: 1px 10px; margin-right: 10px; vertical-align: 1px; white-space: nowrap; }
+  .term-kb { margin-top: 12px; border-left: 3px solid var(--teal); background: var(--paper-2); border-radius: 0 8px 8px 0; padding: 10px 16px; }
+  .term-kb .kb-head { font-size: 12px; color: var(--teal); letter-spacing: 2px; margin-bottom: 8px; }
+  .term-kb a.kb-link { display: inline-flex; align-items: center; gap: 8px; margin: 2px 8px 4px 0; padding: 4px 12px; border: 1px solid rgba(47,107,90,.35); border-radius: 16px; background: var(--card); color: var(--ink-2); font-size: 12.5px; text-decoration: none; }
+  .term-kb a.kb-link:hover { color: var(--teal); border-color: var(--teal); }
+  .term-kb .kb-src { font-size: 11px; color: var(--ink-3); border-left: 1px solid var(--line); padding-left: 8px; }
+  .term-kb .kb-cta { margin-top: 6px; font-size: 12px; color: var(--ink-3); }
+  .term-kb .kb-cta a { color: var(--red); text-decoration: none; }
+  .term-kb .kb-cta a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -31,23 +48,34 @@
 <aside class="side">
   <div class="brand">
     <div class="logo">保险精算制度库</div>
-    <div class="slogan">不推销，只讲逻辑——<br>用数据讲保险 · 用真心做科普</div>
+    <div class="slogan">用数据讲保险 · 用真心做科普</div>
   </div>
   <nav class="nav">
-    <div class="grp">本 页</div>
-    <a href="#top">全部术语</a>
-    <div class="grp">返 回</div>
-    <a href="index.html">制度库首页</a>
+    <div class="grp">检 索</div>
+    <a href="index.html">总览</a>
+    <a href="index.html#topics">专题汇总</a>
+    <a href="index.html#smart">智能查询</a>
+    <a href="index.html#qa">制度问答 AI</a>
     <a href="compare.html">新旧对比卡</a>
     <a href="paths.html">岗位学习路径</a>
-    <a href="graph.html">索引关联图</a>
-    <a href="intro.html">制度库介绍</a>
+    <a href="terms.html" class="on">术语词典</a>
+    <a href="resources.html">拓展资源导航</a>
+    <div class="grp">分 类</div>
+    <a href="index.html#cat=公共模块">公共模块（76）</a>
+    <a href="index.html#cat=产品">产品（126）</a>
+    <a href="index.html#cat=评估">评估（17）</a>
+    <a href="index.html#cat=再保险">再保险（5）</a>
+    <a href="index.html#cat=偿付能力">偿付能力（5）</a>
+    <a href="index.html#cat=其他">其他（143）</a>
+    <div class="grp">关 于</div>
+    <a href="intro.html">制度库介绍与使用指南</a>
+    <a href="xihong.html">关于西红精算</a>
   </nav>
 </aside>
 <main class="main" id="top">
   <div class="kicker">XIHONG ACTUARY · GLOSSARY</div>
   <h1>精算术语词典</h1>
-  <div class="sub">一键释义 + 反查条文：每个术语都列出「哪些制度原文里出现过它」——释义是理解，反查是运用</div>
+  <div class="sub">一键释义 + 大白话 + 公式示例 + 条文反查 + 延伸学习：指标类术语配计算公式、变量说明与数值算例，附监管规定等权威来源，并深链至西红精算系列知识库对应章节</div>
 
   <div class="searchbar">
     <input id="tq" type="text" placeholder="按术语或释义检索，如：CSM、久期、分红实现率、准备金">
@@ -59,7 +87,7 @@
 </main>
 
 <script src="data.js"></script>
-<script src="terms.js"></script>
+<script src="terms.js?v=20261202e"></script>
 <script src="fulltext.js"></script>
 <script>
 (function () {
@@ -123,7 +151,7 @@
     var list = TERMS.filter(function (t) {
       if (curCat !== "全部" && t.tag !== curCat) return false;
       if (!kw) return true;
-      return (t.t + t.en + t.d).indexOf(kw) !== -1;
+      return (t.t + t.en + t.d + (t.f || "") + (t.scene || "")).indexOf(kw) !== -1;
     });
     var h = list.length ? "" : '<div class="hintline">没有命中术语，换个说法试试。</div>';
     list.forEach(function (t) {
@@ -132,7 +160,16 @@
         '<span class="term-t">' + esc(t.t) + "</span>" +
         (t.en ? '<span class="term-en">' + esc(t.en) + "</span>" : "") +
         '<span class="term-tag">' + esc(t.tag) + "</span></div>" +
-        '<div class="term-d">' + esc(t.d) + "</div>";
+        '<div class="term-d">' + esc(t.d) + "</div>" +
+        (t.plain ? '<div class="term-plain"><span class="pl-k">大白话</span>' + esc(t.plain) + "</div>" : "");
+      if (t.f) {
+        h += '<div class="fx-block"><div class="fx-label">计算公式</div><div class="fx-formula">' + esc(t.f) + "</div>";
+        if (t.fv && t.fv.length) h += '<div class="fx-vars">' + t.fv.map(function (v) { return "<div>· " + esc(v) + "</div>"; }).join("") + "</div>";
+        h += "</div>";
+      }
+      if (t.ex) h += '<div class="fx-block"><div class="fx-label">计算示例</div><div class="fx-ex">' + esc(t.ex) + "</div></div>";
+      if (t.scene) h += '<div class="fx-row"><span class="fx-k">适用场景</span>' + esc(t.scene) + "</div>";
+      if (t.cmp) h += '<div class="fx-row"><span class="fx-k">指标对比</span>' + esc(t.cmp) + "</div>";
       if (t.rel && t.rel.length) {
         h += '<div class="term-rel"><b>相关术语：</b>' + t.rel.map(function (r) {
           return '<a href="#term-' + esc(r) + '">' + esc(r) + "</a>";
@@ -146,12 +183,26 @@
       } else {
         h += '<span class="tr-none">全文索引加载中或本库原文未收录该术语表述。</span>';
       }
-      h += "</div></div>";
+      h += "</div>";
+      if (t.refs && t.refs.length) {
+        h += '<div class="term-refs"><div class="tr-head">外部参考 · 权威来源链接：</div>' + t.refs.map(function (r) {
+          return '<a href="' + esc(r[1]) + '" target="_blank" rel="noopener">' + esc(r[0]) + "</a>";
+        }).join("") + "</div>";
+      }
+      if (t.kb && t.kb.length) {
+        h += '<div class="term-kb"><div class="kb-head">延伸学习 · 西红精算知识库</div>' +
+          t.kb.map(function (k) {
+            return '<a class="kb-link" href="' + esc(k[1]) + '" target="_blank" rel="noopener" title="来自 ' + esc(k[2]) + '">' + esc(k[0]) + '<span class="kb-src">' + esc(k[2]) + "</span></a>";
+          }).join("") +
+          '<div class="kb-cta">想体系化精读这些主题？<a href="https://t.zsxq.com/Bs0tQ" target="_blank" rel="noopener">加入知识星球 · 西红精算</a></div></div>';
+      }
+      h += "</div>";
     });
     document.getElementById("t-list").innerHTML = h;
   }
   render();
 })();
 </script>
+<script src="bgm.js?v=20261203a"></script>
 </body>
 </html>

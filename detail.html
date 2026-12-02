@@ -4,9 +4,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>制度详情 · 保险精算制度库 · 西红精算</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261202f">
+<style>
+  /* 桌面端：统一侧栏导航（与其他子页一致），内容在侧栏右侧区域居中 */
+  @media (min-width: 961px) {
+    .topbar { display: none; }
+    .page { margin: 26px auto 60px max(18px, calc(252px + (100vw - 252px - 860px) / 2)); }
+  }
+</style>
 </head>
 <body>
+<button class="navbtn" onclick="document.querySelector('.side').classList.toggle('open')">☰ 目录</button>
+<aside class="side">
+  <div class="brand">
+    <div class="logo">保险精算制度库</div>
+    <div class="slogan">用数据讲保险 · 用真心做科普</div>
+  </div>
+  <nav class="nav">
+    <div class="grp">检 索</div>
+    <a href="index.html">总览</a>
+    <a href="index.html#topics">专题汇总</a>
+    <a href="index.html#smart">智能查询</a>
+    <a href="index.html#qa">制度问答 AI</a>
+    <a href="compare.html">新旧对比卡</a>
+    <a href="paths.html">岗位学习路径</a>
+    <a href="terms.html">术语词典</a>
+    <a href="resources.html">拓展资源导航</a>
+    <div class="grp">分 类</div>
+    <a href="index.html#cat=公共模块">公共模块（76）</a>
+    <a href="index.html#cat=产品">产品（126）</a>
+    <a href="index.html#cat=评估">评估（17）</a>
+    <a href="index.html#cat=再保险">再保险（5）</a>
+    <a href="index.html#cat=偿付能力">偿付能力（5）</a>
+    <a href="index.html#cat=其他">其他（143）</a>
+    <div class="grp">关 于</div>
+    <a href="intro.html">制度库介绍与使用指南</a>
+    <a href="xihong.html">关于西红精算</a>
+  </nav>
+</aside>
 <header class="topbar">
   <div class="brand">
     <a href="index.html" style="color:inherit;text-decoration:none">← 保险精算制度库</a>
@@ -34,7 +69,10 @@
 <script src="compares.js"></script>
 <script src="kbnet.js"></script>
 <script src="kbmap.js"></script>
+<script src="metrics.js?v=20261202"></script>
+<script src="scenarios.js?v=20261202"></script>
 <script src="gate.js"></script>
-<script src="detail.js"></script>
+<script src="detail.js?v=20261203b"></script>
+<script src="bgm.js?v=20261203a"></script>
 </body>
 </html>

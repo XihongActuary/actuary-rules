@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>精算工具箱 · 负面清单 / 白话问答 / 定价支持 · 保险精算制度库</title>
+<link rel="stylesheet" href="style.css?v=20261202f">
+<style>
+  .mod-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .mod-tab { padding: 7px 18px; border-radius: 20px; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-2); font-size: 13.5px; cursor: pointer; }
+  .mod-tab.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .mod-pane { display: none; }
+  .mod-pane.on { display: block; }
+  .mod-intro { background: var(--paper-2); border-left: 3px solid var(--teal); border-radius: 0 10px 10px 0; padding: 12px 18px; font-size: 14px; color: var(--ink-2); line-height: 1.9; margin-bottom: 14px; }
+  .mod-intro b { color: var(--ink); }
+  .kbbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .kbbar a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border: 1px solid rgba(47,107,90,.4); border-radius: 999px; background: var(--card); color: var(--ink-2); font-size: 12.5px; text-decoration: none; }
+  .kbbar a:hover { color: var(--teal); border-color: var(--teal); }
+  .kbbar a .kd { font-size: 11px; color: var(--ink-3); }
+  .framebox { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); margin-bottom: 10px; }
+  .framebox iframe { width: 100%; height: 720px; border: 0; display: block; background: #fff; }
+  .frame-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; background: var(--paper-2); border-bottom: 1px solid var(--line); }
+  .frame-head b { font-size: 13.5px; color: var(--ink); }
+  .frame-head a { font-size: 12px; color: var(--teal); text-decoration: none; white-space: nowrap; }
+  .frame-head a:hover { color: var(--red); }
+  .frame-btn { font-size: 12px; color: var(--ink-2); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 3px 12px; cursor: pointer; white-space: nowrap; }
+  .frame-btn:hover { color: var(--teal); border-color: var(--teal); }
+  .frame-fallback { padding: 14px 18px; }
+  .qalist { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .qalist a { display: block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink-2); font-size: 13px; text-decoration: none; }
+  .qalist a:hover { color: var(--red); border-color: var(--red); }
+  .mod-tip { font-size: 12.5px; color: var(--ink-3); line-height: 1.9; margin: 8px 0 14px; }
+  .ng-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+  .ng-card { border: 1px solid var(--line); border-left: 3px solid var(--red); border-radius: 10px; background: var(--card); padding: 12px 14px; }
+  .ng-card b { font-size: 13.5px; color: var(--ink); display: block; margin-bottom: 4px; }
+  .ng-card p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.75; }
+  .ng-card .ng-ref { margin-top: 6px; font-size: 12px; }
+  .ng-card .ng-ref a { color: var(--teal); text-decoration: none; }
+  .ng-card .ng-ref a:hover { text-decoration: underline; }
+  .fam-card { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 12px 14px; }
+  .fam-card b { font-family: var(--serif); font-size: 14.5px; color: var(--ink); display: block; margin-bottom: 4px; }
+  .fam-card p { margin: 0 0 6px; font-size: 13px; color: var(--ink-2); line-height: 1.75; }
+  .fam-card .fam-links { font-size: 12px; }
+  .fam-card .fam-links a { color: var(--teal); text-decoration: none; margin-right: 8px; }
+  .stage { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 12px 16px; margin-bottom: 10px; }
+  .stage b.st-t { font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .stage b.st-t .st-no { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; background: var(--teal); color: #fff; border-radius: 50%; font-size: 12px; margin-right: 8px; }
+  .stage .st-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stage .st-links a { display: inline-block; font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 2px 12px; text-decoration: none; }
+  .stage .st-links a:hover { color: var(--teal); border-color: var(--teal); }
+  .csm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .csm-card { border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 10px; background: var(--card); padding: 12px 14px; }
+  .csm-card b { font-size: 13.5px; color: var(--ink); display: block; margin-bottom: 4px; }
+  .csm-card p { margin: 0 0 6px; font-size: 13px; color: var(--ink-2); line-height: 1.75; }
+  .csm-card .csm-ref a { font-size: 12px; color: var(--teal); text-decoration: none; }
+  @media (max-width: 640px) { .framebox iframe { height: 560px; } }
+</style>
+</head>
+<body>
+<button class="navbtn" onclick="location.href='index.html'">← 返回制度库</button>
+<aside class="side">
+  <div class="brand">
+    <div class="logo">保险精算制度库</div>
+    <div class="slogan">用数据讲保险 · 用真心做科普</div>
+  </div>
+  <nav class="nav">
+    <div class="grp">检 索</div>
+    <a href="index.html">总览</a>
+    <a href="index.html#topics">专题汇总</a>
+    <a href="index.html#smart">智能查询</a>
+    <a href="index.html#qa">制度问答 AI</a>
+    <a href="compare.html">新旧对比卡</a>
+    <a href="paths.html">岗位学习路径</a>
+    <a href="terms.html">术语词典</a>
+    <a href="resources.html">拓展资源导航</a>
+    <div class="grp">分 类</div>
+    <a href="index.html#cat=公共模块">公共模块（76）</a>
+    <a href="index.html#cat=产品">产品（126）</a>
+    <a href="index.html#cat=评估">评估（17）</a>
+    <a href="index.html#cat=再保险">再保险（5）</a>
+    <a href="index.html#cat=偿付能力">偿付能力（5）</a>
+    <a href="index.html#cat=其他">其他（143）</a>
+    <div class="grp">关 于</div>
+    <a href="intro.html">制度库介绍与使用指南</a>
+    <a href="xihong.html">关于西红精算</a>
+  </nav>
+</aside>
+<main class="main" id="top">
+  <div class="kicker">XIHONG ACTUARY · TOOLBOX</div>
+  <h1>精算工具箱</h1>
+  <div class="sub">负面清单 · 白话问答 · 定价支持——把 ALM、C-ROSS、IFRS17 三大知识体系与产品精算工具嵌进制度库，一站式直达</div>
+
+  <div class="mod-tabs" id="mod-tabs">
+    <button class="mod-tab" data-t="neglist">🚫 负面清单</button>
+    <button class="mod-tab" data-t="plainqa">💬 白话问答</button>
+    <button class="mod-tab" data-t="pricing">🧮 定价支持</button>
+  </div>
+
+  <!-- ================= 负面清单 ================= -->
+  <div class="mod-pane" id="pane-neglist">
+    <div class="mod-intro"><b>产品负面清单</b>：人身险产品备案审查中的「不能做什么」清单——条款表述、费率厘定、销售宣传的高频雷区都在这里。本页已内置<b>高频雷区速览</b>，需要逐条精读时点「内嵌加载」展开负面清单专页（含逐条解读）。</div>
+    <div class="kbbar">
+      <a href="https://xihongactuary.github.io/product-actuary-kb-detailed/" target="_blank" rel="noopener">产品精算 AI 助手知识库 <span class="kd">19 页</span></a>
+      <a href="https://xihongactuary.github.io/actuary-kb/" target="_blank" rel="noopener">精算师说保险 · 第一季 <span class="kd">科普</span></a>
+      <a href="terms.html#term-%E6%8A%A5%E8%A1%8C%E5%90%88%E4%B8%80">术语 · 报行合一 <span class="kd">本站</span></a>
+      <a href="terms.html#term-%E9%99%84%E5%8A%A0%E8%B4%B9%E7%94%A8%E7%8E%87">术语 · 附加费用率 <span class="kd">本站</span></a>
+      <a href="index.html#cat=产品">本库产品类制度 <span class="kd">126 条</span></a>
+    </div>
+    <div class="framebox" id="fb-neglist">
+      <div class="frame-head"><b>高频雷区速览（依据 2021–2026 历年负面清单）</b><span><button class="frame-btn" data-src="https://xihongactuary.github.io/product-actuary-kb-detailed/negative-list.html">内嵌加载逐条解读</button>　<a href="https://xihongactuary.github.io/product-actuary-kb-detailed/negative-list.html" target="_blank" rel="noopener">新窗口打开 ↗</a></span></div>
+      <div class="frame-fallback">
+        <div class="ng-grid">
+          <div class="ng-card"><b>① 减保规则不明确 / 过于宽松</b><p>增额终身寿的减保条款未写明比例上限、时间限制，或允许基本保额全额减保——历年清单多次点名。</p><div class="ng-ref"><a href="https://xihongactuary.github.io/product-actuary-kb-detailed/negative-list.html">逐条解读 ↗</a>　<a href="detail.html?id=e227">负面清单 2026 版</a></div></div>
+          <div class="ng-card"><b>② 红利演示暗示保证</b><p>分红险演示使用高档假设、把历史红利水平写成未来承诺、用「预期」替代「不保证」表述。</p><div class="ng-ref"><a href="metrics.html#mc-m-demo-rate">利益演示上限 ↗</a>　<a href="detail.html?id=e166">披露规则</a></div></div>
+          <div class="ng-card"><b>③ 万能结算利率宣传越线</b><p>宣传材料把高于保底的结算利率当承诺，或结算利率与账户实际投资收益长期背离。</p><div class="ng-ref"><a href="metrics.html#mc-m-uni-settle">结算利率口径 ↗</a>　<a href="detail.html?id=e210">万能险监管通知</a></div></div>
+          <div class="ng-card"><b>④ 费率可调机制缺失</b><p>长期健康险写「承保至 100 岁」却不写费率调整触发条件与上限——赔付风险敞口无约束。</p><div class="ng-ref"><a href="detail.html?id=e097">健康保险管理办法 ↗</a>　<a href="detail.html?id=e127">短健险规范</a></div></div>
+          <div class="ng-card"><b>⑤ 附加险强制搭售</b><p>主险与附加险捆绑销售、变相强制投保附加险，剥夺客户独立选择权。</p><div class="ng-ref"><a href="detail.html?id=e069">产品开发设计行为通知 ↗</a></div></div>
+          <div class="ng-card"><b>⑥ 现金价值与精算规定不符</b><p>现金价值低于精算规定最低标准、计算口径与备案材料不一致，或减额交清规则表述含糊。</p><div class="ng-ref"><a href="metrics.html#mc-m-cv">现金价值红线 ↗</a>　<a href="detail.html?id=e102">精算规定</a></div></div>
+          <div class="ng-card"><b>⑦ 免赔与给付比例变相减责</b><p>通过超高免赔额、超低给付比例、扩大责任免除等安排实质缩减保障责任。</p><div class="ng-ref"><a href="terms.html#term-%E5%85%8D%E8%B5%94%E9%A2%9D">术语 · 免赔额 ↗</a></div></div>
+          <div class="ng-card"><b>⑧ 报行合一费用口径不符</b><p>备案费用假设与实际执行费用不一致，佣金结构超报备口径——报行合一时代的头号处罚案由。</p><div class="ng-ref"><a href="decision.html#s-s-bhby">报行合一自查清单 ↗</a>　<a href="detail.html?id=e226">银保渠道费用管理</a></div></div>
+        </div>
+      </div>
+      <iframe data-src="https://xihongactuary.github.io/product-actuary-kb-detailed/negative-list.html" title="负面清单逐条解读" style="display:none" loading="lazy"></iframe>
+    </div>
+    <div class="mod-tip">负面清单与本库制度联动：产品报备、费率厘定相关的监管原文，用顶部检索输入「备案」「精算规定」直达；术语口径以术语词典为准。</div>
+  </div>
+
+  <!-- ================= 白话问答 ================= -->
+  <div class="mod-pane" id="pane-plainqa">
+    <div class="mod-intro"><b>白话问答</b>：两套问答体系——①人身保险产品基础知识问答 Agent（内嵌 77 条问答、纯前端秒答，覆盖条款/费率/健康告知/防骗）；②本库制度问答 AI（精读 370+ 篇监管原文，配 AI Key 后可答长尾制度问题）。下面精选了 IFRS17 / C-ROSS / ALM 的高频白话问题，直接跳术语词典看「一句话大白话」。</div>
+    <div class="kbbar">
+      <a href="https://xihongactuary.github.io/life-insurance-qa-agent/" target="_blank" rel="noopener">人身险产品问答 Agent <span class="kd">新窗口</span></a>
+      <a href="index.html#qa">制度问答 AI <span class="kd">本站</span></a>
+      <a href="https://xihongactuary.github.io/cross-solvency/" target="_blank" rel="noopener">C-ROSS II 偿付能力知识库 <span class="kd">27 页</span></a>
+      <a href="https://xihongactuary.github.io/alm-kb/" target="_blank" rel="noopener">ALM 资产负债管理知识库 <span class="kd">科普</span></a>
+      <a href="https://xihongactuary.github.io/ca-alm-kb/" target="_blank" rel="noopener">科目八 ALM 量化知识库 <span class="kd">18 页</span></a>
+    </div>
+    <div class="qalist">
+      <a href="terms.html#term-%E5%90%88%E5%90%8C%E6%9C%8D%E5%8A%A1%E8%BE%B9%E9%99%85">CSM 是什么？利润为什么不能当天确认？</a>
+      <a href="terms.html#term-%E6%8A%95%E8%B5%84%E6%88%90%E5%88%86">保费为什么「缩水」了？——投资成分</a>
+      <a href="terms.html#term-%E4%BF%9D%E9%99%A9%E6%9C%8D%E5%8A%A1%E6%94%B6%E5%85%A5">新准则下保险公司怎么算收入？</a>
+      <a href="terms.html#term-%E5%81%BF%E4%BB%98%E8%83%BD%E5%8A%9B%E5%85%85%E8%B6%B3%E7%8E%87">偿付能力充足率 50%/100% 两道线是什么？</a>
+      <a href="terms.html#term-%E4%B8%A4%E5%B9%B4%E4%B8%8D%E5%8F%AF%E6%8A%97%E8%BE%A9%E6%9D%A1%E6%AC%BE">带病投保熬过两年就一定赔？</a>
+      <a href="terms.html#term-%E7%8E%B0%E9%87%91%E4%BB%B7%E5%80%BC">退保能拿回多少钱？——现金价值</a>
+      <a href="terms.html#term-%E5%88%A9%E5%B7%AE%E6%8D%9F">什么是利差损？为什么监管这么怕它？</a>
+      <a href="terms.html#term-%E4%B9%85%E6%9C%9F">久期缺口为什么是寿险公司的头号心病？</a>
+      <a href="terms.html#term-%E9%A2%84%E5%AE%9A%E5%88%A9%E7%8E%87">预定利率一降再降，老保单为什么香？</a>
+      <a href="terms.html#term-%E5%88%86%E7%BA%A2%E5%AE%9E%E7%8E%B0%E7%8E%87">分红实现率怎么看？</a>
+      <a href="terms.html#term-%E6%89%93%E5%B9%B3%E6%8A%95%E8%B5%84%E6%94%B6%E7%9B%8A%E7%8E%87">投资赚多少才不亏？——打平收益率</a>
+      <a href="metrics.html">还有 41 张监管指标卡 · 公式与红线 <span style="color:var(--red)">新 ↗</span></a>
+    </div>
+    <div class="framebox" id="fb-qa">
+      <div class="frame-head"><b>人身保险产品基础知识问答 Agent（77 条 · 纯前端秒答）</b><span><button class="frame-btn" data-src="https://xihongactuary.github.io/life-insurance-qa-agent/">内嵌加载问答 Agent</button>　<a href="https://xihongactuary.github.io/life-insurance-qa-agent/" target="_blank" rel="noopener">新窗口打开 ↗</a></span></div>
+      <div class="frame-fallback">
+        <div class="ng-card" style="border-left-color:var(--teal)"><b>问答 Agent 能答什么？</b><p>覆盖产品条款、费率、健康告知、销售误导、防骗提示等 77 个高频问题，纯前端检索秒答、无需联网；部分环境（如预览面板）会拦截跨站嵌入导致内嵌空白——点上方「内嵌加载」重试，或「新窗口打开」直接使用完整版。</p><div class="ng-ref"><a href="https://xihongactuary.github.io/life-insurance-qa-agent/">完整版 ↗</a>　<a href="index.html#qa">本站制度问答 AI ↗</a></div></div>
+      </div>
+      <iframe data-src="https://xihongactuary.github.io/life-insurance-qa-agent/" title="人身保险产品基础知识问答 Agent" style="display:none" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <!-- ================= 定价支持 ================= -->
+  <div class="mod-pane" id="pane-pricing">
+    <div class="mod-intro"><b>定价支持</b>：从监管规定到定价参数的一站式工作台——①产品开发监管规定速查（按定价环节导航，本页内置）；②产品家族与形态库（客户视角问答）；③定价核心 CSM 精读；④公众号《一文搞懂 IFRS17/CAS25 术语表》。需要完整专页时点各板块「内嵌加载」。</div>
+    <div class="kbbar">
+      <a href="https://xihongactuary.github.io/cas25-kb/04-csm.html" target="_blank" rel="noopener">CSM 精读 · CAS25/IFRS17 <span class="kd">专页</span></a>
+      <a href="https://xihongactuary.github.io/cas25-guide/formulas.html" target="_blank" rel="noopener">CAS25 公式速查 <span class="kd">定价公式</span></a>
+      <a href="https://mp.weixin.qq.com/s/xZxAkxFtRu6-Mfxt8JOuuQ" target="_blank" rel="noopener">一文搞懂 IFRS17/CAS25 术语表 <span class="kd">公众号 ↗</span></a>
+      <a href="https://xihongactuary.github.io/product-actuary-kb-detailed/" target="_blank" rel="noopener">产品精算 AI 助手知识库 <span class="kd">含定价实验室</span></a>
+      <a href="terms.html#term-%E9%A2%84%E5%AE%9A%E5%88%A9%E7%8E%87">术语 · 预定利率 <span class="kd">本站</span></a>
+      <a href="terms.html#term-%E6%89%93%E5%B9%B3%E6%8A%95%E8%B5%84%E6%94%B6%E7%9B%8A%E7%8E%87">术语 · 打平收益率 <span class="kd">本站</span></a>
+    </div>
+
+    <div class="framebox" id="fb-reg">
+      <div class="frame-head"><b>① 产品开发监管规定速查（按定价环节导航）</b><span><button class="frame-btn" data-src="https://xihongactuary.github.io/product-actuary-kb-detailed/regulations.html">内嵌加载专页</button>　<a href="https://xihongactuary.github.io/product-actuary-kb-detailed/regulations.html" target="_blank" rel="noopener">新窗口打开 ↗</a></span></div>
+      <div class="frame-fallback">
+        <div class="stage"><b class="st-t"><span class="st-no">1</span>开发设计——先想清楚「能不能卖」</b><div class="st-links">
+          <a href="detail.html?id=e069">产品开发设计行为通知（134号）</a><a href="detail.html?id=e227">负面清单 2026 版</a><a href="detail.html?id=e049">条款费率管理办法</a><a href="decision.html#s-s-par-launch">分红险上线场景卡 ↗</a>
+        </div></div>
+        <div class="stage"><b class="st-t"><span class="st-no">2</span>定价假设——预定利率与发生率</b><div class="st-links">
+          <a href="detail.html?id=e193">定价机制通知（2024）</a><a href="detail.html?id=e204">预定利率动态调整机制</a><a href="detail.html?id=e102">普通型精算规定</a><a href="metrics.html#mc-m-pricing-rate">预定利率指标卡 ↗</a><a href="metrics.html#mc-m-occurrence">预定发生率 ↗</a>
+        </div></div>
+        <div class="stage"><b class="st-t"><span class="st-no">3</span>分红与万能——账户型产品专属规则</b><div class="st-links">
+          <a href="detail.html?id=e048">分红费率改革</a><a href="detail.html?id=e038">万能费率改革</a><a href="detail.html?id=e210">万能险监管通知（2025）</a><a href="metrics.html#mc-m-div-realization">分红实现率 ↗</a>
+        </div></div>
+        <div class="stage"><b class="st-t"><span class="st-no">4</span>备案与披露——说清楚才能卖</b><div class="st-links">
+          <a href="detail.html?id=e163">产品信息披露办法</a><a href="detail.html?id=e166">一年期以上披露规则</a><a href="detail.html?id=e080">信息披露管理办法</a>
+        </div></div>
+        <div class="stage"><b class="st-t"><span class="st-no">5</span>销售与回溯——卖出去之后对账</b><div class="st-links">
+          <a href="detail.html?id=e109">互联网销售可回溯</a><a href="detail.html?id=e147">定价回溯机制</a><a href="detail.html?id=e226">银保渠道费用管理</a><a href="decision.html#s-s-bhby">报行合一自查 ↗</a>
+        </div></div>
+      </div>
+      <iframe data-src="https://xihongactuary.github.io/product-actuary-kb-detailed/regulations.html" title="产品开发监管规定速查" style="display:none" loading="lazy"></iframe>
+    </div>
+
+    <div class="framebox" id="fb-family">
+      <div class="frame-head"><b>② 产品家族与形态库（客户视角问答）</b><span><button class="frame-btn" data-src="https://xihongactuary.github.io/product-actuary-kb-detailed/family.html">内嵌加载完整家族库</button>　<a href="https://xihongactuary.github.io/product-actuary-kb-detailed/family.html" target="_blank" rel="noopener">新窗口打开 ↗</a></span></div>
+      <div class="frame-fallback">
+        <div class="ng-grid">
+          <div class="fam-card"><b>普通型（传统险）</b><p>「保证写进合同」：定价利率全部保证，客户拿确定性，公司担全部利率风险——2024 年起新单预定利率上限 2.5%。</p><div class="fam-links"><a href="metrics.html#mc-m-pricing-rate">预定利率 ↗</a><a href="detail.html?id=e102">精算规定 ↗</a></div></div>
+          <div class="fam-card"><b>分红型</b><p>「保底 + 浮动」：保证部分较低（上限 2.0%），红利取决于账户实际经营——监管要求披露分红实现率，不许画饼。</p><div class="fam-links"><a href="metrics.html#mc-m-div-realization">分红实现率 ↗</a><a href="decision.html#s-s-par-launch">上线场景卡 ↗</a></div></div>
+          <div class="fam-card"><b>万能型</b><p>「灵活的账户」：保底利率上限 1.5%，结算利率每月公布，缴费与领取灵活——但结算必须与实际投资收益匹配。</p><div class="fam-links"><a href="metrics.html#mc-m-uni-settle">结算利率 ↗</a><a href="detail.html?id=e210">监管通知 ↗</a></div></div>
+          <div class="fam-card"><b>投资连结型</b><p>「盈亏自负」：无保底，账户价值随投资组合波动，风险完全由客户承担——销售资质与渠道要求最严。</p><div class="fam-links"><a href="detail.html?id=e040">投资账户规范 ↗</a></div></div>
+          <div class="fam-card"><b>年金与养老</b><p>「活得越久领越多」：按约定年龄开始领取，个人养老金账户产品享受税收优惠——评估利率口径有专项上浮。</p><div class="fam-links"><a href="metrics.html#mc-m-discount-rate">评估利率 ↗</a><a href="terms.html#term-%E4%B8%AA%E4%BA%BA%E5%85%BB%E8%80%81%E9%87%91%E5%88%B6%E5%BA%A6">个人养老金 ↗</a></div></div>
+          <div class="fam-card"><b>健康险（医疗/重疾）</b><p>「生病了赔」：短期险年年可调价但赔付率必须披露；长期重疾用重疾表定义，费率锁定。</p><div class="fam-links"><a href="metrics.html#mc-m-sh-health-lossratio">赔付率 ↗</a><a href="decision.html#s-s-st-health">开发场景卡 ↗</a></div></div>
+          <div class="fam-card"><b>增额终身寿</b><p>「保额会长大的寿险」：现金价值按确定利率递增——减保规则是备案审查最常被点名的雷区。</p><div class="fam-links"><a href="metrics.html#mc-m-cv">现金价值 ↗</a><a href="metrics.html#mc-m-pr-coverage">准备金覆盖率 ↗</a></div></div>
+          <div class="fam-card"><b>税优健康 / 专属普惠</b><p>「政策给补贴」：税优健康险享受个人所得税优惠，允许带病投保、保证续保——2023 年起扩容。</p><div class="fam-links"><a href="detail.html?id=e172">税优健康通知 ↗</a></div></div>
+        </div>
+      </div>
+      <iframe data-src="https://xihongactuary.github.io/product-actuary-kb-detailed/family.html" title="产品家族与形态库" style="display:none" loading="lazy"></iframe>
+    </div>
+
+    <div class="framebox" id="fb-csm">
+      <div class="frame-head"><b>③ 定价核心 · CSM 精读（CAS25/IFRS17 新版）</b><span><button class="frame-btn" data-src="https://xihongactuary.github.io/cas25-kb/04-csm.html">内嵌加载精读专页</button>　<a href="https://xihongactuary.github.io/cas25-kb/04-csm.html" target="_blank" rel="noopener">新窗口打开 ↗</a></span></div>
+      <div class="frame-fallback">
+        <div class="csm-grid">
+          <div class="csm-card"><b>CSM 是什么？</b><p>合同服务边际——当日不能确认的「未来利润储钱罐」：签单时把可赚利润锁进罐子，随服务逐年释放，杜绝首日利得。</p><div class="csm-ref"><a href="terms.html#term-%E5%90%88%E5%90%8C%E6%9C%8D%E5%8A%A1%E8%BE%B9%E9%99%85">术语 · CSM ↗</a></div></div>
+          <div class="csm-card"><b>罐子怎么生成？</b><p>签单日：CSM = 履约现金流 − 保费所得 − 风险调整等可辨认部分；亏损合同无 CSM、亏损部分直接进当期损益。</p><div class="csm-ref"><a href="metrics.html#mc-m-lrc">LRC 指标卡 ↗</a></div></div>
+          <div class="csm-card"><b>罐子怎么释放？</b><p>按保障责任单元（覆盖法）随服务提供摊销——公司「服役」多少、释放多少利润，收入与服务同步。</p><div class="csm-ref"><a href="terms.html#term-%E4%BF%9D%E9%9A%9C%E8%B4%A3%E4%BB%BB%E5%8D%95%E5%85%83">保障责任单元 ↗</a></div></div>
+          <div class="csm-card"><b>假设变了怎么办？</b><p>与未来服务相关假设变化不进损益，先红冲/补充 CSM（浮动收费法下随基础项目流动）——利润更平滑。</p><div class="csm-ref"><a href="terms.html#term-%E6%B5%AE%E5%8A%A8%E6%94%B6%E8%B4%B9%E6%B3%95">VFA ↗</a><a href="metrics.html#mc-m-csm">CSM 指标卡 ↗</a></div></div>
+          <div class="csm-card"><b>PAA 简化模型</b><p>一年期以内合同可走保费分配法：剩余保障期边际直接按保费比例确认——短险不必建完整储钱罐。</p><div class="csm-ref"><a href="terms.html#term-%E4%BF%9D%E8%B4%B9%E5%88%86%E9%85%8D%E6%B3%95">PAA ↗</a></div></div>
+          <div class="csm-card"><b>与定价的衔接</b><p>定价利润测试的「未来利润」在新准则下就是 CSM 的现值——产品利润率评估与报表口径从此一码同源。</p><div class="csm-ref"><a href="https://xihongactuary.github.io/cas25-kb/04-csm.html">精读专页 ↗</a><a href="https://mp.weixin.qq.com/s/xZxAkxFtRu6-Mfxt8JOuuQ">公众号术语表 ↗</a></div></div>
+        </div>
+      </div>
+      <iframe data-src="https://xihongactuary.github.io/cas25-kb/04-csm.html" title="CSM 精读" style="display:none" loading="lazy"></iframe>
+    </div>
+
+    <div class="mod-tip">ALM / C-ROSS / IFRS17 三大体系的定价衔接：负债折现率与流动性溢价见术语词典「折现率 / 流动性溢价」；资本占用对定价的影响见「偿付能力额度成本 / 资本规划」；资产端约束见 ALM 知识库。</div>
+  </div>
+
+  <footer class="colophon">保险精算制度库 · 西红精算 · 仅供学习交流 · 不构成任何合规或投保建议<br>内嵌页面内容以西红精算各知识库发布为准 · 知识星球 <a href="https://t.zsxq.com/Bs0tQ" target="_blank">t.zsxq.com/Bs0tQ</a></footer>
+</main>
+
+<script>
+(function () {
+  var TABS = { neglist: "pane-neglist", plainqa: "pane-plainqa", pricing: "pane-pricing" };
+  function show(key, pushHash) {
+    document.querySelectorAll(".mod-tab").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-t") === key); });
+    document.querySelectorAll(".mod-pane").forEach(function (p) { p.classList.remove("on"); });
+    var pane = document.getElementById(TABS[key]);
+    if (pane) pane.classList.add("on");
+    if (pushHash) { try { history.replaceState(null, "", "#" + key); } catch (e) {} }
+  }
+  document.getElementById("mod-tabs").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".mod-tab");
+    if (b) show(b.getAttribute("data-t"), true);
+  });
+  // 内嵌加载：点击「内嵌加载」→ fallback 收起、iframe 加载展开；iframe 加载失败 8 秒后自动回退到原生内容
+  document.querySelectorAll(".frame-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var box = btn.closest(".framebox");
+      var fr = box.querySelector("iframe[data-src]");
+      var fb = box.querySelector(".frame-fallback");
+      if (!fr || !fb) return;
+      fb.style.display = "none";
+      fr.style.display = "block";
+      if (!fr.getAttribute("src")) {
+        var timer = setTimeout(function () {
+          fb.style.display = "";
+          fr.style.display = "none";
+          fb.insertAdjacentHTML("afterbegin", '<div class="ng-card" style="border-left-color:var(--amber);margin-bottom:10px"><b>内嵌加载超时</b><p>嵌入页未能在 8 秒内加载（预览面板或网络受限环境会拦截跨站嵌入）。上方原生内容可直接使用，完整版请点右上「新窗口打开」。</p></div>');
+        }, 8000);
+        fr.addEventListener("load", function () { clearTimeout(timer); });
+        fr.src = fr.getAttribute("data-src");
+        btn.textContent = "重新加载内嵌页";
+      }
+    });
+  });
+  var h0 = (location.hash || "").replace(/^#/, "");
+  show(TABS[h0] ? h0 : "neglist", false);
+})();
+</script>
+<script src="bgm.js?v=20261203a"></script>
+</body>
+</html>

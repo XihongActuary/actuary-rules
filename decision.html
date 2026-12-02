@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>决策支持 · 保险精算制度库</title>
+<link rel="stylesheet" href="style.css?v=20261202f">
+<style>
+  .sc-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 14px; overflow: hidden; }
+  .sc-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; cursor: pointer; user-select: none; }
+  .sc-head:hover { background: #faf7ef; }
+  .sc-caret { color: var(--teal); font-size: 14px; width: 14px; }
+  .sc-q { font-family: var(--serif); font-size: 15.5px; color: var(--ink); flex: 1; }
+  .sc-tag { font-size: 11.5px; color: var(--teal); background: #e1f5ee; border-radius: 10px; padding: 2px 10px; white-space: nowrap; }
+  .sc-body { display: none; padding: 4px 18px 16px 42px; }
+  .sc-card.open .sc-body { display: block; }
+  .sc-sec { font-size: 12.5px; color: var(--ink-3); margin: 12px 0 6px; }
+  .sc-check { margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink); line-height: 1.9; }
+  .sc-reds li { color: var(--red); }
+  .sc-reds { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.9; }
+  .chiprow { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-block; font-size: 12.5px; color: var(--teal); border: 1px solid var(--teal); border-radius: 14px; padding: 2px 12px; text-decoration: none; }
+  .chip:hover { background: var(--teal); color: #fff; }
+  .chip.doc { color: var(--ink-2); border-color: var(--line); }
+  .term-plain { margin-top: 10px; padding: 8px 12px; background: #faeeda; border-left: 3px solid var(--amber); border-radius: 6px; font-size: 13.5px; color: var(--ink); line-height: 1.7; }
+  .term-plain .pl-k { display: inline-block; background: var(--amber); color: #fff; font-size: 11px; padding: 1px 8px; border-radius: 8px; margin-right: 8px; }
+  .ck-box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 22px; }
+  .ck-title { font-family: var(--serif); font-size: 17px; color: var(--ink); margin-bottom: 10px; }
+  .ck-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .ck-row select, .ck-row input { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; background: #fffdf8; color: var(--ink); }
+  .ck-row input { width: 140px; }
+  .ck-row button { background: var(--teal); color: #fff; border: none; border-radius: 8px; padding: 8px 20px; font-size: 14px; cursor: pointer; }
+  .ck-row button:hover { opacity: 0.92; }
+  .ck-hint { font-size: 12.5px; color: var(--ink-3); margin-top: 8px; line-height: 1.7; }
+  .ck-result { display: none; margin-top: 14px; border-radius: 10px; padding: 14px 18px; font-size: 14px; line-height: 1.8; border: 1px solid var(--line); }
+  .ck-g { background: #e1f5ee; border-color: #0f6e56; color: #085041; }
+  .ck-y { background: #faeeda; border-color: #bb8a1f; color: #633806; }
+  .ck-r { background: #fbe9e7; border-color: #b53d2e; color: #791f1f; }
+  .ck-result b.rv { font-size: 16px; }
+</style>
+</head>
+<body>
+<button class="navbtn" onclick="location.href='index.html'">← 返回制度库</button>
+<aside class="side">
+  <div class="brand">
+    <div class="logo">保险精算制度库</div>
+    <div class="slogan">用数据讲保险 · 用真心做科普</div>
+  </div>
+  <nav class="nav">
+    <div class="grp">检 索</div>
+    <a href="index.html">总览</a>
+    <a href="index.html#topics">专题汇总</a>
+    <a href="index.html#smart">智能查询</a>
+    <a href="index.html#qa">制度问答 AI</a>
+    <a href="compare.html">新旧对比卡</a>
+    <a href="paths.html">岗位学习路径</a>
+    <a href="terms.html">术语词典</a>
+    <a href="resources.html">拓展资源导航</a>
+    <div class="grp">分 类</div>
+    <a href="index.html#cat=公共模块">公共模块（76）</a>
+    <a href="index.html#cat=产品">产品（126）</a>
+    <a href="index.html#cat=评估">评估（17）</a>
+    <a href="index.html#cat=再保险">再保险（5）</a>
+    <a href="index.html#cat=偿付能力">偿付能力（5）</a>
+    <a href="index.html#cat=其他">其他（143）</a>
+    <div class="grp">关 于</div>
+    <a href="intro.html">制度库介绍与使用指南</a>
+    <a href="xihong.html">关于西红精算</a>
+  </nav>
+</aside>
+<main class="main" id="top">
+  <div class="kicker">XIHONG ACTUARY · DECISION SUPPORT</div>
+  <h1>决策支持</h1>
+  <div class="sub">决策场景层 · 按经营问题进，不按制度进：9 个场景卡给出「查什么、盯什么、红线在哪」，制度体检输入数值直接出红黄绿判断</div>
+
+  <div class="ck-box" id="checkbox">
+    <div class="ck-title">⚖️ 制度体检（输入数值，自动对监管红线）</div>
+    <div class="ck-row">
+      <select id="ck-metric"></select>
+      <input id="ck-value" type="number" step="0.01" placeholder="输入当前值">
+      <input id="ck-line" type="number" step="0.01" placeholder="我的预警线（可空）">
+      <button id="ck-go">判断</button>
+    </div>
+    <div class="ck-hint" id="ck-hint"></div>
+    <div class="ck-hint">仅列有公开数值红线的指标；其余指标无统一硬线（或随监管动态调整），请到 <a href="metrics.html" style="color:var(--teal)">监管指标库</a> 看口径与制度依据，判定以制度原文和监管最新公布为准。</div>
+    <div class="ck-result" id="ck-result"></div>
+  </div>
+
+  <div id="s-list"></div>
+
+  <footer class="colophon">保险精算制度库 · 西红精算 · 仅供学习交流 · 不构成任何合规或投保建议<br>红线判定以制度原文与监管最新公布为准 · 内部预警线默认示例值，可按公司风险偏好修改（自动保存在本机） · 知识星球 <a href="https://t.zsxq.com/Bs0tQ" target="_blank">t.zsxq.com/Bs0tQ</a></footer>
+</main>
+
+<script src="metrics.js?v=20261202"></script>
+<script src="scenarios.js?v=20261202"></script>
+<script>
+(function () {
+  function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function $(id) { return document.getElementById(id); }
+  var MD = window.METRICS_DATA.metrics;
+  var SC = window.SCENARIOS_DATA.scenarios;
+  var MBY = {};
+  MD.forEach(function (m) { MBY[m.id] = m; });
+
+  // ---------- 场景卡 ----------
+  $("s-list").innerHTML = SC.map(function (s) {
+    var h = '<div class="sc-card" id="sc-' + esc(s.id) + '"><div class="sc-head"><span class="sc-caret">▸</span><span class="sc-q">' + esc(s.q) + '</span><span class="sc-tag">' + esc(s.tag) + "</span></div><div class='sc-body'>";
+    h += '<div class="sc-sec">检查清单</div><ol class="sc-check">' + s.checklist.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ol>";
+    h += '<div class="sc-sec">涉及制度（点击直达详情）</div><div class="chiprow">' + s.regs.map(function (r) {
+      return '<a class="chip doc" href="detail.html?id=' + esc(r[0]) + '" target="_blank" rel="noopener">📄 ' + esc(r[2]) + "：" + esc(r[1].length > 18 ? r[1].slice(0, 18) + "…" : r[1]) + "</a>";
+    }).join("") + "</div>";
+    h += '<div class="sc-sec">盯住这些指标</div><div class="chiprow">' + s.metrics.map(function (mid) {
+      var m = MBY[mid];
+      return '<a class="chip" href="metrics.html#mc-' + esc(mid) + '" target="_blank" rel="noopener">📊 ' + esc(m ? m.name : mid) + "</a>";
+    }).join("") + "</div>";
+    h += '<div class="sc-sec">红线（触碰即违规/监管关注）</div><ul class="sc-reds">' + s.redlines.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>";
+    h += '<div class="term-plain"><span class="pl-k">大白话</span>' + esc(s.plain) + "</div>";
+    h += "</div></div>";
+    return h;
+  }).join("");
+
+  document.getElementById("s-list").addEventListener("click", function (ev) {
+    var head = ev.target.closest(".sc-head");
+    if (!head) return;
+    var card = head.parentNode;
+    var open = card.classList.toggle("open");
+    head.querySelector(".sc-caret").textContent = open ? "▾" : "▸";
+  });
+
+  // ---------- 制度体检 ----------
+  var CHECKS = MD.filter(function (m) { return m.check; });
+  var sel = $("ck-metric");
+  sel.innerHTML = CHECKS.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + "（红线 " + esc(String(m.check.red) + (m.check.unit || "")) + "）</option>"; }).join("");
+  function hint() {
+    var m = MBY[sel.value];
+    if (!m) return;
+    var c = m.check;
+    var lineInput = $("ck-line");
+    if (lineInput.value === "" && getUserLine(m.id)) lineInput.value = getUserLine(m.id);
+    var mine = lineInput.value !== "" ? lineInput.value : null;
+    $("ck-hint").innerHTML = "口径：" + esc(m.caliber) +
+      "<br>监管红线：" + esc(c.dir === ">=" ? "≥ " + c.red + (c.unit || "") : "≤ " + c.red + (c.unit || "")) +
+      (mine ? "　·　我的预警线：" + esc(mine + (c.unit || "")) : "　·　内部预警线示例：" + esc(c.yellow + (c.unit || "")) + "（填入上方「我的预警线」自动保存本机）");
+  }
+  function getUserLine(id) {
+    try { var o = JSON.parse(localStorage.getItem("ck-lines") || "{}"); return o[id] || null; } catch (e) { return null; }
+  }
+  function setUserLine(id, v) {
+    try { var o = JSON.parse(localStorage.getItem("ck-lines") || "{}"); o[id] = v; localStorage.setItem("ck-lines", JSON.stringify(o)); } catch (e) { }
+  }
+  sel.addEventListener("change", hint);
+  $("ck-go").addEventListener("click", function () {
+    var m = MBY[sel.value];
+    if (!m) return;
+    var v = parseFloat($("ck-value").value);
+    var box = $("ck-result");
+    if (isNaN(v)) { box.style.display = "block"; box.className = "ck-result ck-y"; box.innerHTML = "请输入当前值。"; return; }
+    var c = m.check;
+    var lineRaw = $("ck-line").value;
+    if (lineRaw !== "") setUserLine(m.id, lineRaw);
+    var yellow = parseFloat(lineRaw) || getUserLine(m.id) || c.yellow;
+    var cls, verdict, color;
+    if (c.dir === ">=") {
+      if (v < c.red) { cls = "ck-r"; verdict = "✗ 触碰监管红线"; color = "rv"; }
+      else if (v < yellow) { cls = "ck-y"; verdict = "△ 低于预警线"; color = "rv"; }
+      else { cls = "ck-g"; verdict = "✓ 达标且在预警线之上"; color = "rv"; }
+    } else {
+      if (v > c.red) { cls = "ck-r"; verdict = "✗ 触碰监管红线"; color = "rv"; }
+      else if (v > yellow) { cls = "ck-y"; verdict = "△ 高于预警线"; color = "rv"; }
+      else { cls = "ck-g"; verdict = "✓ 达标且在预警线之内"; color = "rv"; }
+    }
+    box.style.display = "block";
+    box.className = "ck-result " + cls;
+    box.innerHTML = "<b class='" + color + "'>" + verdict + "</b>　" + esc(m.name) + " 当前值 <b>" + v + (c.unit || "") + "</b>" +
+      "　·　监管红线：" + esc(c.dir === ">=" ? "≥ " + c.red : "≤ " + c.red) + (c.unit || "") +
+      "　·　预警线：" + esc(c.dir === ">=" ? "≥ " + yellow : "≤ " + yellow) + (c.unit || "") +
+      "<br>" + esc(m.threshold) +
+      "<br><a href='metrics.html#mc-" + esc(m.id) + "' style='color:inherit'>查看指标卡详情 ↗</a>";
+  });
+
+  // hash 深链（含同页 hashchange，不重载也要响应）
+  function applyHash() {
+    var h = location.hash || "";
+    var mk = h.match(/#check=([^&]+)/);
+    if (mk) {
+      var mid = decodeURIComponent(mk[1]);
+      if (MBY[mid] && MBY[mid].check) {
+        sel.value = mid;
+        hint();
+        $("checkbox").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+    var sk = h.match(/#s=([^&]+)/);
+    if (sk) {
+      var card = document.getElementById("sc-" + decodeURIComponent(sk[1]));
+      if (card) {
+        card.classList.add("open");
+        card.querySelector(".sc-caret").textContent = "▾";
+        card.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  }
+  window.addEventListener("hashchange", applyHash);
+  hint();
+  applyHash();
+})();
+</script>
+<script src="bgm.js?v=20261203a"></script>
+</body>
+</html>

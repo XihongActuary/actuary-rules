@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>监管指标库 · 保险精算制度库</title>
+<link rel="stylesheet" href="style.css?v=20261202f">
+<style>
+  .mt-cat { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .mt-tab { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-2); font-size: 13px; cursor: pointer; }
+  .mt-tab.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .mt-card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; }
+  .mt-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .mt-name { font-family: var(--serif); font-size: 17px; color: var(--ink); }
+  .mt-en { font-size: 12px; color: var(--ink-3); font-family: monospace; }
+  .mt-dom { font-size: 12px; color: var(--ink-2); background: var(--paper-2); border: 1px solid var(--line); padding: 1px 8px; border-radius: 10px; }
+  .mt-formula { font-family: Consolas, monospace; font-size: 13.5px; color: var(--ink); background: #faf7ef; border: 1px dashed var(--line); border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+  .mt-lab { font-size: 12.5px; color: var(--ink-3); margin-top: 8px; }
+  .mt-val { font-size: 14px; color: var(--ink); line-height: 1.8; }
+  .mt-red { color: var(--red); font-weight: 500; }
+  .mt-links { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .mt-links a { display: inline-block; font-size: 12.5px; color: var(--teal); border: 1px solid var(--teal); border-radius: 14px; padding: 2px 12px; text-decoration: none; }
+  .mt-links a:hover { background: var(--teal); color: #fff; }
+  .mt-links a.doc { color: var(--ink-2); border-color: var(--line); }
+  .mt-links a.doc:hover { background: var(--ink-2); }
+  .mt-links a.check { color: #fff; background: var(--red); border-color: var(--red); }
+  .mt-count { font-size: 12.5px; color: var(--ink-3); margin-bottom: 12px; }
+  .term-plain { margin-top: 10px; padding: 8px 12px; background: #faeeda; border-left: 3px solid var(--amber); border-radius: 6px; font-size: 13.5px; color: var(--ink); line-height: 1.7; }
+  .term-plain .pl-k { display: inline-block; background: var(--amber); color: #fff; font-size: 11px; padding: 1px 8px; border-radius: 8px; margin-right: 8px; }
+</style>
+</head>
+<body>
+<button class="navbtn" onclick="location.href='index.html'">← 返回制度库</button>
+<aside class="side">
+  <div class="brand">
+    <div class="logo">保险精算制度库</div>
+    <div class="slogan">用数据讲保险 · 用真心做科普</div>
+  </div>
+  <nav class="nav">
+    <div class="grp">检 索</div>
+    <a href="index.html">总览</a>
+    <a href="index.html#topics">专题汇总</a>
+    <a href="index.html#smart">智能查询</a>
+    <a href="index.html#qa">制度问答 AI</a>
+    <a href="compare.html">新旧对比卡</a>
+    <a href="paths.html">岗位学习路径</a>
+    <a href="terms.html">术语词典</a>
+    <a href="resources.html">拓展资源导航</a>
+    <div class="grp">分 类</div>
+    <a href="index.html#cat=公共模块">公共模块（76）</a>
+    <a href="index.html#cat=产品">产品（126）</a>
+    <a href="index.html#cat=评估">评估（17）</a>
+    <a href="index.html#cat=再保险">再保险（5）</a>
+    <a href="index.html#cat=偿付能力">偿付能力（5）</a>
+    <a href="index.html#cat=其他">其他（143）</a>
+    <div class="grp">关 于</div>
+    <a href="intro.html">制度库介绍与使用指南</a>
+    <a href="xihong.html">关于西红精算</a>
+  </nav>
+</aside>
+<main class="main" id="top">
+  <div class="kicker">XIHONG ACTUARY · METRICS</div>
+  <h1>监管指标库</h1>
+  <div class="sub">指标判断层 · 41 张指标卡：定义公式 / 监管红线 / 取数口径 / 制度依据——把散落在制度原文里的阈值，变成可以直接用于判断的卡片</div>
+
+  <div class="searchbar">
+    <input id="mq" type="text" placeholder="按名称 / 公式 / 口径检索，如：偿付、预定利率、久期、赔付率">
+  </div>
+  <div class="mt-cat" id="m-cats"></div>
+  <div class="mt-count" id="m-count"></div>
+  <div id="m-list"></div>
+
+  <footer class="colophon">保险精算制度库 · 西红精算 · 仅供学习交流 · 不构成任何合规或投保建议<br>监管红线以制度原文与监管最新公布为准 · 内部预警线为示例值，可按公司风险偏好调整 · 知识星球 <a href="https://t.zsxq.com/Bs0tQ" target="_blank">t.zsxq.com/Bs0tQ</a></footer>
+</main>
+
+<script src="metrics.js?v=20261203a"></script>
+<script>
+(function () {
+  function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  var D = window.METRICS_DATA;
+  var DOMAINS = D.domains;
+  var MS = D.metrics;
+  var curDom = "all", q = "";
+
+  function cardHTML(m) {
+    var h = '<div class="mt-card" id="mc-' + esc(m.id) + '"><div class="mt-head"><span class="mt-name">' + esc(m.name) + "</span>" +
+      '<span class="mt-en">' + esc(m.en || "") + "</span>" +
+      '<span class="mt-dom">' + esc(m.domain) + "</span></div>";
+    h += '<div class="mt-formula">' + esc(m.formula) + "</div>";
+    h += '<div class="mt-lab">监管红线 / 规定</div><div class="mt-val"><span class="mt-red">' + esc(m.threshold) + "</span></div>";
+    h += '<div class="mt-lab">取数口径</div><div class="mt-val">' + esc(m.caliber) + "</div>";
+    if (m.alert) h += '<div class="mt-lab">内部预警线（示例，可自定）</div><div class="mt-val">' + esc(m.alert) + "</div>";
+    h += '<div class="term-plain"><span class="pl-k">大白话</span>' + esc(m.plain) + "</div>";
+    h += '<div class="mt-links">';
+    if (m.check) h += '<a class="check" href="decision.html#check=' + encodeURIComponent(m.id) + '">⚖️ 去体检</a>';
+    (m.basis || []).forEach(function (b) {
+      h += '<a class="doc" href="detail.html?id=' + esc(b[0]) + '" target="_blank" rel="noopener">📄 ' + esc(b[1].length > 22 ? b[1].slice(0, 22) + "…" : b[1]) + "</a>";
+    });
+    (m.refs || []).forEach(function (t) {
+      h += '<a href="terms.html#term-' + encodeURIComponent(t) + '" target="_blank" rel="noopener">' + esc(t) + " ↗</a>";
+    });
+    h += "</div></div>";
+    return h;
+  }
+
+  function render() {
+    var list = MS.filter(function (m) {
+      if (curDom !== "all" && m.domain !== curDom) return false;
+      if (q) {
+        var hay = (m.name + " " + m.en + " " + m.formula + " " + m.threshold + " " + m.caliber + " " + m.plain).toLowerCase();
+        if (hay.indexOf(q.toLowerCase()) < 0) return false;
+      }
+      return true;
+    });
+    $("m-count").textContent = "共 " + list.length + " 张指标卡" + (q ? "（匹配「" + q + "」）" : "") + " · 数据标记 " + D.generated;
+    $("m-list").innerHTML = list.map(cardHTML).join("") || '<div style="padding:30px 0;color:var(--ink-3)">没有匹配的指标。</div>';
+  }
+  function $(id) { return document.getElementById(id); }
+
+  var cats = [{ d: "all", n: "全部" }].concat(DOMAINS.map(function (d) { return { d: d, n: d + "（" + MS.filter(function (m) { return m.domain === d; }).length + "）" }; }));
+  $("m-cats").innerHTML = cats.map(function (c) {
+    return '<button class="mt-tab' + (c.d === "all" ? " on" : "") + '" data-d="' + c.d + '">' + esc(c.n) + "</button>";
+  }).join("");
+  $("m-cats").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".mt-tab");
+    if (!b) return;
+    curDom = b.getAttribute("data-d");
+    document.querySelectorAll(".mt-tab").forEach(function (x) { x.classList.toggle("on", x === b); });
+    render();
+  });
+  $("mq").addEventListener("input", function (ev) { q = ev.target.value.trim(); render(); });
+
+  render();
+})();
+</script>
+<script src="bgm.js?v=20261203a"></script>
+</body>
+</html>

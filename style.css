@@ -254,3 +254,24 @@ h1 { font-family: var(--serif); font-size: 26px; font-weight: 500; margin-bottom
 .mg-caption b { color: var(--red); font-weight: 400; }
 /* 简介丰富化：分节标题加粗 */
 .ri-body b { font-weight: 600; color: var(--ink); }
+
+/* ---------- 顶栏（graph.html / detail.html 移动端）：覆盖侧栏 .nav 样式污染 ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 12px 28px; border-bottom: 1px solid var(--line); background: var(--paper-2); }
+.topbar .brand a { color: var(--ink); font-family: var(--serif); font-weight: 600; }
+.topbar .brand .sub { margin-left: 12px; font-size: 12px; color: var(--ink-3); }
+.topbar .nav { display: flex; gap: 18px; padding: 0; }
+.topbar .nav a { display: inline; padding: 0; border-left: 0; color: var(--teal); font-size: 13px; }
+.topbar .nav a:hover, .topbar .nav a.on { color: var(--red); background: none; border-left: 0; }
+@media (max-width: 640px) { .topbar { padding: 10px 16px; } .topbar .brand .sub { display: none; } }
+
+/* ---- 精算工具箱首页卡片（2026-12-02） ---- */
+.toolbox { margin: 16px 0 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 14px 18px; }
+.toolbox .tb-title { font-family: var(--serif); font-size: 16px; color: var(--ink); margin-bottom: 10px; }
+.toolbox .tb-title span { font-family: inherit; font-size: 12.5px; color: var(--ink-3); margin-left: 8px; font-weight: 400; }
+.toolbox .tb-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.toolbox .tb-row a { flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper-2); text-decoration: none; }
+.toolbox .tb-row a b { font-size: 14px; color: var(--ink); }
+.toolbox .tb-row a span { font-size: 12.5px; color: var(--ink-3); }
+.toolbox .tb-row a:hover { border-color: var(--teal); }
+.toolbox .tb-row a:hover b { color: var(--teal); }

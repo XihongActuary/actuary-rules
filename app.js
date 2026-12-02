@@ -125,6 +125,7 @@
     topics.style.display = "none"; qa.style.display = "none"; list.style.display = "";
     tabs.style.display = state.view === "cat" ? "flex" : "none";
     var mg = $("minigraph"); if (mg) mg.style.display = state.view === "home" ? "" : "none";
+    var tb = $("toolbox"); if (tb) tb.style.display = state.view === "home" ? "" : "none";
     $("resultline").textContent = label;
     if (state.view === "home") {
       var cur = ES.filter(function (e) { return e.status === "现行"; }).length;
@@ -770,6 +771,13 @@
   // ---------- 启动 ----------
   $("gendate").textContent = "制度检索 · 原文下载 · 专题汇总";
   // 简介折叠：单条切换（捕获阶段拦截，避免触发行点击）+ 全部展开/收起 + 工具条显隐同步
+  // 单一切换按钮：按钮文字始终反映当前列表的真实展开状态
+  function syncToggleAll() {
+    var bodies = $("list").querySelectorAll(".ri-body");
+    if (!bodies.length) return;
+    var allOpen = Array.prototype.every.call(bodies, function (b) { return b.classList.contains("open"); });
+    $("toggleall").textContent = allOpen ? "▸ 收起全部简介" : "▾ 展开全部简介";
+  }
   $("list").addEventListener("click", function (ev) {
     var t = ev.target.closest ? ev.target.closest(".ri-toggle") : null;
     if (!t) return;
@@ -777,6 +785,7 @@
     var body = t.parentNode.querySelector(".ri-body");
     var open = body.classList.toggle("open");
     t.querySelector(".ri-caret").textContent = open ? "▾" : "▸";
+    syncToggleAll();
   }, true);
   function setAllIntro(open) {
     Array.prototype.forEach.call($("list").querySelectorAll(".row-intro"), function (w) {
@@ -784,17 +793,23 @@
       w.querySelector(".ri-caret").textContent = open ? "▾" : "▸";
     });
   }
-  $("expandall").onclick = function () { setAllIntro(true); };
-  $("collapseall").onclick = function () { setAllIntro(false); };
+  $("toggleall").onclick = function () {
+    var bodies = $("list").querySelectorAll(".ri-body");
+    var allOpen = bodies.length && Array.prototype.every.call(bodies, function (b) { return b.classList.contains("open"); });
+    setAllIntro(!allOpen);
+    syncToggleAll();
+  };
   new MutationObserver(function () {
     $("introbar").style.display = $("list").querySelector(".row-intro") ? "flex" : "none";
+    syncToggleAll();
   }).observe($("list"), { childList: true });
-  // ---------- 迷你关联图（首页缩略图，点击进 graph.html） ----------
+  // ---------- 迷你关联图（首页缩略图 · 动态星系版，点击进 graph.html） ----------
   function renderMiniGraph() {
     var box = $("minigraph");
     if (!box || !window.GRAPH_DATA) { if (box) box.style.display = "none"; return; }
     var D = window.GRAPH_DATA;
-    // 宽扁版式：viewBox 1400×340，渲染高度约为旧版（1400×1000）的 1/3
+    var TILT = 0.62;
+    var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var colX = [150, 420, 700, 980, 1250], rowY = [92, 248];
     var centers = {}, cmap = {}, clusterNodes = {};
     D.clusters.forEach(function (c, i) {
@@ -807,43 +822,100 @@
       if (clusterNodes[cid]) clusterNodes[cid].push(id);
     });
     function miniR(n) { return Math.min(46, Math.max(20, n * 2)); }
-    var pos = {};
-    D.clusters.forEach(function (c) {
-      var ids = clusterNodes[c.id] || [], cx = centers[c.id].x, cy = centers[c.id].y;
-      var n = ids.length;
-      var r = miniR(n);
+    // 星系轨道模型
+    var N = {};
+    var gals = D.clusters.map(function (c, i) {
+      return { c: c, cx: centers[c.id].x, cy: centers[c.id].y, R: miniR((clusterNodes[c.id] || []).length), spin: (i % 2 ? 1 : -1) * 0.1, phase: i * 1.73 };
+    });
+    gals.forEach(function (g) {
+      var ids = clusterNodes[g.c.id] || [], n = ids.length, r0 = miniR(n);
       ids.forEach(function (id, k) {
-        var a = (k / n) * Math.PI * 2 - Math.PI / 2;
-        pos[id] = { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+        N[id] = { g: g, ring: r0, a0: (k / n) * Math.PI * 2 - Math.PI / 2, r0: D.nodes[id].core ? 5.5 : 3.5,
+          fill: D.nodes[id].status === "废止" ? "#b9b4a8" : g.c.color, name: D.nodes[id].name };
       });
     });
+    var dust = [];
+    gals.forEach(function (g) {
+      for (var i = 0; i < 6; i++) dust.push({ g: g, ring: g.R * (0.4 + 0.5 * ((i * 0.37) % 1)), a: i * 2.399, w: g.spin * 2.1, r: 0.7 + (i % 2) * 0.4 });
+    });
     var s = ['<svg viewBox="0 0 1400 340" role="img">'];
-    D.clusters.forEach(function (c) {
-      var cx = centers[c.id].x, cy = centers[c.id].y, ids = clusterNodes[c.id] || [];
-      var r = miniR(ids.length) + 16;
-      s.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + c.color + '" opacity="0.08"/>');
-      s.push('<text x="' + cx + '" y="' + (cy - r - 8) + '" text-anchor="middle" font-size="17" fill="' + c.color + '">' + esc(c.name) + "（" + ids.length + "）</text>");
+    gals.forEach(function (g) {
+      var rr = g.R + 16;
+      s.push('<ellipse cx="' + g.cx + '" cy="' + g.cy + '" rx="' + rr + '" ry="' + (rr * TILT).toFixed(1) + '" fill="' + g.c.color + '" opacity="0.09"/>');
+      s.push('<ellipse cx="' + g.cx + '" cy="' + g.cy + '" rx="' + (g.R - 3) + '" ry="' + ((g.R - 3) * TILT).toFixed(1) + '" fill="none" stroke="' + g.c.color + '" stroke-width="0.5" stroke-dasharray="2 3" opacity="0.35"/>');
+      s.push('<text x="' + g.cx + '" y="' + (g.cy - rr * TILT - 8).toFixed(1) + '" text-anchor="middle" font-size="17" fill="' + g.c.color + '">' + esc(g.c.name) + "（" + (clusterNodes[g.c.id] || []).length + "）</text>");
     });
-    D.edges.forEach(function (ed) {
-      var a = pos[ed.from], b = pos[ed.to];
-      if (!a || !b) return;
-      s.push('<line x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) + '" stroke="#c9755f" stroke-width="1.2"/>');
-    });
-    Object.keys(pos).forEach(function (id) {
-      var n = D.nodes[id], p = pos[id];
-      var c = cmap[n.cluster] || { color: "#888780" };
-      var fill = n.status === "废止" ? "#b9b4a8" : c.color;
-      s.push('<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (n.core ? 5.5 : 3.5) + '" fill="' + fill + '"><title>' + esc(n.name) + "</title></circle>");
-    });
+    var eIdx = [];
+    D.edges.forEach(function (ed) { if (N[ed.from] && N[ed.to]) eIdx.push([ed.from, ed.to]); });
+    s.push('<g id="mg-edges">' + eIdx.map(function () { return '<line stroke="#c9755f" stroke-width="1.2" opacity="0.8"/>'; }).join("") + "</g>");
+    s.push('<g id="mg-dust">' + dust.map(function () { return '<circle r="1" fill="#8a8578" opacity="0.3"/>'; }).join("") + "</g>");
+    s.push('<g id="mg-nodes">' + Object.keys(N).map(function (id) {
+      return '<circle r="' + N[id].r0 + '" fill="' + N[id].fill + '"><title>' + esc(N[id].name) + "</title></circle>";
+    }).join("") + "</g>");
     s.push("</svg>");
     var nn = Object.keys(D.nodes).length, ne = D.edges.length;
-    box.innerHTML = '<div class="mg-caption">制度知识关联图 —— ' + nn + " 个制度节点 · " + ne + ' 条替代关系（红线）· <b>点击图片进入大图</b>，大图支持滚轮缩放（最高 6 倍，文字大小恒定）、拖拽平移、双击复位</div>' + s.join("");
+    box.innerHTML = '<div class="mg-caption">制度知识星系图 —— ' + nn + " 个制度节点 · " + ne + ' 条替代关系（红线）· 星系持续自转演化 · <b>点击图片进入大图</b>（滚轮缩放最高 6 倍，文字大小恒定）</div>' + s.join("");
     box.onclick = function () { window.open("graph.html", "_blank"); };
+    // 动态渲染循环（页面隐藏 / 离开首页时自动停帧）
+    var svg = box.querySelector("svg");
+    var edgeEls = svg.querySelectorAll("#mg-edges line");
+    var dustEls = svg.querySelectorAll("#mg-dust circle");
+    var nodeEls = svg.querySelectorAll("#mg-nodes circle");
+    var idsArr = Object.keys(N);
+    function frame(t) {
+      var breathe = {};
+      gals.forEach(function (g) { breathe[g.c.id] = 1 + 0.03 * Math.sin(t * 0.4 + g.phase); });
+      idsArr.forEach(function (id, i) {
+        var nd = N[id];
+        var a = nd.a0 + nd.g.spin * t;
+        var ring = nd.ring * breathe[nd.g.c.id];
+        var depth = (Math.sin(a) + 1) / 2;
+        nd.x = nd.g.cx + ring * Math.cos(a);
+        nd.y = nd.g.cy + ring * TILT * Math.sin(a);
+        var el = nodeEls[i];
+        el.setAttribute("cx", nd.x.toFixed(1));
+        el.setAttribute("cy", nd.y.toFixed(1));
+        el.setAttribute("r", (nd.r0 * (0.72 + 0.5 * depth)).toFixed(2));
+        el.setAttribute("opacity", (0.5 + 0.5 * depth).toFixed(2));
+      });
+      eIdx.forEach(function (p, i) {
+        var a = N[p[0]], b = N[p[1]];
+        var el = edgeEls[i];
+        el.setAttribute("x1", a.x.toFixed(1)); el.setAttribute("y1", a.y.toFixed(1));
+        el.setAttribute("x2", b.x.toFixed(1)); el.setAttribute("y2", b.y.toFixed(1));
+      });
+      dustEls.forEach(function (el, i) {
+        var d = dust[i];
+        var a = d.a + d.w * t;
+        var ring = d.ring * breathe[d.g.c.id];
+        var depth = (Math.sin(a) + 1) / 2;
+        el.setAttribute("cx", (d.g.cx + ring * Math.cos(a)).toFixed(1));
+        el.setAttribute("cy", (d.g.cy + ring * TILT * Math.sin(a)).toFixed(1));
+        el.setAttribute("opacity", (0.3 * (0.5 + 0.5 * depth)).toFixed(2));
+      });
+    }
+    if (REDUCED) { frame(12.7); return; }
+    var t0 = null;
+    (function loop(now) {
+      if (t0 === null) t0 = now;
+      if (!document.hidden && box.isConnected && box.offsetParent !== null) frame((now - t0) / 1000);
+      requestAnimationFrame(loop);
+    })(0);
   }
   renderMiniGraph();
 
   renderCats();
   setView("home");
+  // 深链支持：子页侧栏可带 hash 直达视图 —— #topics / #smart / #qa / #cat=分类名
+  try {
+    var h0 = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+    if (h0 === "topics" || h0 === "smart" || h0 === "qa") {
+      document.querySelector('[data-view=' + h0 + ']').click();
+    } else if (h0.indexOf("cat=") === 0) {
+      var c0 = h0.slice(4);
+      if (CATS.indexOf(c0) >= 0) setView("cat", c0);
+    }
+  } catch (hErr) {}
   // 深链支持：detail 页「相关专题」/外链可带 ?q=专题名 直达知识卡
   try {
     var q0 = new URLSearchParams(location.search).get("q");

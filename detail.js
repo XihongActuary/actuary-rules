@@ -71,7 +71,11 @@
       "<tr><th>效力状态</th><td>" + esc(e.status) +
       (e.replaced_by ? "（由 " + esc(e.replaced_by) + " 宣布废止）" : "") + "</td></tr>" +
       "<tr><th>原文链接</th><td>" + (e.official_url
-        ? '<a class="offlink" href="' + esc(e.official_url) + '" target="_blank" rel="noopener">官方原文 ↗（中国政府网政策文件库）</a>'
+        ? '<a class="offlink" href="' + esc(e.official_url) + '" target="_blank" rel="noopener">官方原文 ↗（' + (function (s) {
+            if (!s) return "中国政府网政策文件库";
+            if (s.indexOf("NFRA") === 0) return "金融监管总局官网 · " + s.replace(/^NFRA-/, "");
+            return s;
+          })(e.official_source) + "）</a>"
         : "") + "</td></tr></table>";
 
     // ②.5 制度核心要点（按经营视角折叠展示，紧贴制度名称下方）
@@ -185,6 +189,30 @@
         kmHits.map(function (it) {
           return '<div class="km-item"><span class="km-lib">' + esc(it.lib) + '</span><a class="km-title" href="' + esc(it.url) + '" data-url="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + "</a><div class='km-desc'>" + esc(it.desc) + "</div></div>";
         }).join("") + "</div></div>";
+    }
+
+    // ⑥.7 涉及指标与决策场景（L2 指标判断层 + L4 决策场景层反向挂接）
+    var mHits = (window.METRICS_DATA ? window.METRICS_DATA.metrics : []).filter(function (m) {
+      return (m.basis || []).some(function (b) { return b[0] === e.id; });
+    });
+    var sHits = (window.SCENARIOS_DATA ? window.SCENARIOS_DATA.scenarios : []).filter(function (s) {
+      return (s.regs || []).some(function (r) { return r[0] === e.id; });
+    });
+    if (mHits.length || sHits.length) {
+      h += '<div class="notecard" style="border-left-color:var(--teal);margin-top:18px"><div class="notecard-title" style="color:var(--teal)">涉及指标与决策场景（把制度变成判断依据）</div><div class="notecard-body">';
+      if (mHits.length) {
+        h += '<div style="font-size:13px;color:#8a8578;margin-bottom:6px">本制度是以下监管指标的取数/红线依据：</div><div class="chiprow">' +
+          mHits.map(function (m) {
+            return '<a class="chip" href="metrics.html#mc-' + esc(m.id) + '" target="_blank" rel="noopener">📊 ' + esc(m.name) + "</a>";
+          }).join("") + "</div>";
+      }
+      if (sHits.length) {
+        h += '<div style="font-size:13px;color:#8a8578;margin:10px 0 6px">本制度出现在以下决策场景中：</div><div class="chiprow">' +
+          sHits.map(function (s) {
+            return '<a class="chip doc" href="decision.html#s=' + esc(s.id) + '" target="_blank" rel="noopener">🧭 ' + esc(s.q) + "</a>";
+          }).join("") + "</div>";
+      }
+      h += '</div></div>';
     }
 
     // ⑦ 跨库延伸阅读（口令门）

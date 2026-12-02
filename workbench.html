@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>维护工作台 · 保险精算制度库</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261202f">
 <style>
   .wb-grid { display: table; width: 100%; border-spacing: 0; }
   .wb-row { display: table-row; }
@@ -115,8 +115,9 @@ dump_pending.py          # 导出待生成专题的紧凑语料</div>
 
   <div class="wb-panel" id="pending">
     <div class="wb-title">五、变更订阅 · 待入库清单</div>
-    <p style="font-size:14px; color:var(--ink-2); line-height:1.8;">定期运行 <b>check_new_gov.py</b> 抓取中国政府网政策文件库近月新发文，与库内自动比对（文号核心 + 名称模糊匹配），未被覆盖的新发文进入下方清单。确认入库后：下载原文 → 更新 xlsx 汇总表 → 重跑 build.py。</p>
+    <p style="font-size:14px; color:var(--ink-2); line-height:1.8;">双轨比对：① <b>check_nfra.py</b> 抓取金融监管总局「政策法规」栏目生成快照（NFRA 拒绝浏览器跨域，快照随部署更新）；② <b>check_new_gov.py</b> 抓中国政府网政策文件库近月发文。均与库内自动比对（文号核心 + 名称模糊匹配），未被覆盖的新发文进入下方清单。确认入库后：下载原文 → 更新 xlsx 汇总表 → 重跑 build.py。</p>
     <div class="wb-log" id="wb-pending"></div>
+    <div id="radar-box" style="margin-top:14px"></div>
   </div>
 
   <footer class="colophon">维护工作台 · 西红精算 · 仅供学习交流</footer>
@@ -125,8 +126,12 @@ dump_pending.py          # 导出待生成专题的紧凑语料</div>
 <script src="viewpoints.js"></script>
 <script src="topics.js"></script>
 <script src="pending.js"></script>
+<script src="nfra.js?v=20261203a"></script>
+<script src="radar.js?v=20261203a"></script>
+<script>window.initRadar && window.initRadar("radar-box");</script>
 <script>
 (function () {
+  var DATA = window.INDEX_DATA || { entries: [] };
   var ES = DATA.entries;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -274,5 +279,6 @@ dump_pending.py          # 导出待生成专题的紧凑语料</div>
   renderTable();
 })();
 </script>
+<script src="bgm.js?v=20261203a"></script>
 </body>
 </html>

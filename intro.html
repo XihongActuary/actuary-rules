@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>制度库介绍与使用指南 · 保险精算制度库</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261202f">
 <style>
   .it-panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; margin-bottom: 18px; }
   .it-title { font-family: var(--serif); font-size: 19px; color: var(--ink); margin-bottom: 14px; }
@@ -27,17 +27,28 @@
 <aside class="side">
   <div class="brand">
     <div class="logo">保险精算制度库</div>
-    <div class="slogan">不推销，只讲逻辑——<br>用数据讲保险 · 用真心做科普</div>
+    <div class="slogan">用数据讲保险 · 用真心做科普</div>
   </div>
   <nav class="nav">
-    <div class="grp">本 页</div>
-    <a href="#purpose">建库目的</a>
-    <a href="#modules">模块总览</a>
-    <a href="#usage">使用指南</a>
-    <a href="#data">数据口径</a>
-    <a href="#future">知识化路线</a>
-    <div class="grp">返 回</div>
-    <a href="index.html">制度库首页</a>
+    <div class="grp">检 索</div>
+    <a href="index.html">总览</a>
+    <a href="index.html#topics">专题汇总</a>
+    <a href="index.html#smart">智能查询</a>
+    <a href="index.html#qa">制度问答 AI</a>
+    <a href="compare.html">新旧对比卡</a>
+    <a href="paths.html">岗位学习路径</a>
+    <a href="terms.html">术语词典</a>
+    <a href="resources.html">拓展资源导航</a>
+    <div class="grp">分 类</div>
+    <a href="index.html#cat=公共模块">公共模块（76）</a>
+    <a href="index.html#cat=产品">产品（126）</a>
+    <a href="index.html#cat=评估">评估（17）</a>
+    <a href="index.html#cat=再保险">再保险（5）</a>
+    <a href="index.html#cat=偿付能力">偿付能力（5）</a>
+    <a href="index.html#cat=其他">其他（143）</a>
+    <div class="grp">关 于</div>
+    <a href="intro.html" class="on">制度库介绍与使用指南</a>
+    <a href="xihong.html">关于西红精算</a>
   </nav>
 </aside>
 <main class="main">
@@ -67,10 +78,14 @@
       <tr><td>专题汇总</td><td>113 个预置专题知识卡：监管要点、数值表格、新旧替代说明</td><td>查「分红险」「实际资本」等主题词，秒出整理好的答案</td></tr>
       <tr><td>智能查询</td><td>三层链路：专题包 → 实时 AI（需 Key）→ 全文检索兜底</td><td>用自然语言提问，永不空手而归</td></tr>
       <tr><td>制度问答 AI</td><td>基于制度全文的问答助手（需配置 API Key 与阅读口令）</td><td>追问细节时使用</td></tr>
-      <tr><td>索引关联图</td><td>制度关系图谱：主题聚类 + 替代关系红线</td><td>想看清整个制度网络时用</td></tr>
+      <tr><td>精算工具箱</td><td>三大板块：产品负面清单（8 类高频雷区速览）、白话问答（12 问）、定价支持（五环节规定导航 + 产品家族 + CSM 精读）</td><td>定价、报备、销售合规场景按图索骥</td></tr>
+      <tr><td>监管指标库</td><td>41 张监管指标卡：公式、监管红线、取数口径、大白话解释，按偿付能力/准备金/产品/ALM/费用五域组织</td><td>想知道某个指标怎么算、红线多少时用</td></tr>
+      <tr><td>决策支持</td><td>9 个经营决策场景卡（新产品定价、红利分配、偿付能力波动等）+ 制度体检引擎（输入指标数值，红黄绿判定）</td><td>做决策前跑一遍场景清单与体检</td></tr>
+      <tr><td>制度雷达</td><td>金融监管总局政策法规快照 + 政府文库实时比对双轨，与库内 372 条制度自动比对，标出待入库新文</td><td>盯监管动态、查新文是否已在库</td></tr>
+      <tr><td>索引关联图</td><td>制度关系图谱：主题聚类 + 替代关系红线，支持拖拽/缩放/悬停点亮与点击直达</td><td>想看清整个制度网络时用</td></tr>
       <tr><td>新旧对比卡</td><td>重大变迁的「旧要求 vs 新要求」对照表：偿二代切换、IFRS17、预定利率、销售监管等</td><td>理解「切换不是换文件名，是换规则」时用</td></tr>
       <tr><td>岗位学习路径</td><td>精算定价 / 评估 / ALM / 偿付能力四岗各一套制度阅读顺序与理由</td><td>新人入岗、换岗补课、系统学习时用</td></tr>
-      <tr><td>术语词典</td><td>56 个精算核心术语释义 + 反查出现条文（基于全文索引）</td><td>查术语→读释义→看哪些制度原文在用它</td></tr>
+      <tr><td>术语词典</td><td>141 个精算术语：官方定义 + 出处 + 78 条大白话解释，一键反查出现条文与知识库延伸</td><td>查术语→读释义→看哪些制度原文在用它</td></tr>
       <tr><td>拓展资源导航</td><td>28 个外部权威信息源：监管机构、协会、国际精算组织（SOA/IFoA/IAA）、IFRS/IAIS 等国际准则、咨询与再保险研究（Swiss Re/Milliman/四大）</td><td>跳出本库看全局：国际对标、行业研究、备考进修时用</td></tr>
       <tr><td>维护工作台</td><td>数据概览、条目编辑导出补丁、构建脚本指引、维护清单、变更订阅待入库清单</td><td>库主自查与维护时用</td></tr>
     </table>
@@ -80,7 +95,7 @@
     <div class="it-title"><span class="no">三</span>使用指南</div>
     <p><b>1 · 检索技巧。</b>输入制度全名或文号最准；按年份检索（如输入「2023」）列出当年全部发文；关键词建议用制度核心词（生命表、内含价值、偿付能力充足率）。</p>
     <p><b>2 · 简介折叠。</b>每条制度下方有「简介」按钮，展开即见该制度核心信息的一句话概括；顶部工具栏可<b>一次展开/收起全部简介</b>，快速通览全库。</p>
-    <p><b>3 · 原文获取。</b>详情页优先给官方原文直链（中国政府网政策文件库）；无直链时提供「下载」按钮，一键打包本库归档的全部原文文档（zip）。</p>
+    <p><b>3 · 原文获取。</b>详情页优先给官方原文直链——双源核验：中国政府网政策文件库 + 金融监管总局官网（法律法规、规章规范性文件），链接经标题+文号双重核验后录入；无直链时提供「下载」按钮，一键打包本库归档的全部原文文档（zip）。</p>
     <p><b>4 · 新旧对照。</b>已废止条目会自动弹出替代警示卡并直链新制度；详情页时间轴完整展示「旧 → 当前 → 新」演变路径。</p>
     <p><b>5 · 口令门。</b>实时 AI 问答与跨库知识延伸需输入阅读口令（知识星球置顶帖或公众号后台回复「口令」）；检索、浏览、下载不受影响。</p>
     <p><b>6 · 内部制度。</b>标注「内部」的条目仅本地可见、不触网，原文在工作区原始路径调阅。</p>
@@ -88,7 +103,7 @@
 
   <div class="it-panel" id="data">
     <div class="it-title"><span class="no">四</span>数据口径说明</div>
-    <p><b>来源。</b>制度条目来自本地汇总表的人工维护版本，逐条与监管发文核对文号与效力状态；官方直链经政府网 API 检索并通过标题+文号双重核验后录入。</p>
+    <p><b>来源。</b>制度条目来自本地汇总表的人工维护版本，逐条与监管发文核对文号与效力状态；官方直链经「中国政府网政策文件库 + 金融监管总局官网」双源检索、标题+文号双重核验后录入。</p>
     <p><b>效力状态。</b>「现行 / 已废止 / 不适用」三态；废止制度保留归档与替代链，便于历史对照。</p>
     <p><b>要点标注。</b>核心要点由精算知识整理生成，手工精修条目与备注规则化提炼条目并存；数值、比例、文号均以制度原文为准。</p>
     <p><b>免责。</b>本库仅供学习交流，不构成任何合规或投保建议；数据口径以官方发布为准。</p>
@@ -96,11 +111,13 @@
 
   <div class="it-panel" id="future">
     <div class="it-title"><span class="no">五</span>知识化路线（持续迭代）</div>
-    <p>制度库向知识库演进的方向：①新旧对比卡——重大制度变迁（偿二代一期→二期、IFRS17 切换）做「旧要求 vs 新要求」对照表；②学习路径——按岗位（精算/评估/ALM/偿付）推荐制度阅读顺序；③术语词典——制度里的精算术语一键释义并关联出现过的条文；④自测题库——把要点约束转化为情景判断题；⑤订阅提醒——关注领域有新发文时自动汇总。</p>
+    <p>已落地：①新旧对比卡——重大制度变迁「旧要求 vs 新要求」对照表；②学习路径——四岗制度阅读顺序；③术语词典——141 术语释义与条文反查；④监管指标库——41 张指标卡与红线；⑤决策支持——9 场景卡与制度体检引擎；⑥制度雷达——NFRA 快照 + 政府文库双轨盯新文。</p>
+    <p>规划中：①自测题库——把要点约束转化为情景判断题；②违规镜鉴——处罚案例反查制度条款；③AI 决策模式——按场景自动组装制度依据与指标。</p>
     <div class="it-quote">知识库的终局不是「更多文件」，而是<b>让每一条制度都能被找到、被理解、被用上</b>。</div>
   </div>
 
   <footer class="colophon">保险精算制度库 · 西红精算 · 仅供学习交流 · 不构成任何合规或投保建议<br>知识星球 <a href="https://t.zsxq.com/Bs0tQ" target="_blank">t.zsxq.com/Bs0tQ</a></footer>
 </main>
+<script src="bgm.js?v=20261203a"></script>
 </body>
 </html>

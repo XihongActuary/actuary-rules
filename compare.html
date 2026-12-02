@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>新旧对比卡 · 保险精算制度库</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261202f">
 <style>
   .cmp-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; margin-bottom: 22px; }
   .cmp-title { font-family: var(--serif); font-size: 18.5px; color: var(--ink); margin-bottom: 6px; }
@@ -28,17 +28,28 @@
 <aside class="side">
   <div class="brand">
     <div class="logo">保险精算制度库</div>
-    <div class="slogan">不推销，只讲逻辑——<br>用数据讲保险 · 用真心做科普</div>
+    <div class="slogan">用数据讲保险 · 用真心做科普</div>
   </div>
   <nav class="nav">
-    <div class="grp">本 页</div>
-    <a href="#top">全部对照卡</a>
-    <div class="grp">返 回</div>
-    <a href="index.html">制度库首页</a>
+    <div class="grp">检 索</div>
+    <a href="index.html">总览</a>
+    <a href="index.html#topics">专题汇总</a>
+    <a href="index.html#smart">智能查询</a>
+    <a href="index.html#qa">制度问答 AI</a>
+    <a href="compare.html" class="on">新旧对比卡</a>
     <a href="paths.html">岗位学习路径</a>
     <a href="terms.html">术语词典</a>
-    <a href="graph.html">索引关联图</a>
-    <a href="intro.html">制度库介绍</a>
+    <a href="resources.html">拓展资源导航</a>
+    <div class="grp">分 类</div>
+    <a href="index.html#cat=公共模块">公共模块（76）</a>
+    <a href="index.html#cat=产品">产品（126）</a>
+    <a href="index.html#cat=评估">评估（17）</a>
+    <a href="index.html#cat=再保险">再保险（5）</a>
+    <a href="index.html#cat=偿付能力">偿付能力（5）</a>
+    <a href="index.html#cat=其他">其他（143）</a>
+    <div class="grp">关 于</div>
+    <a href="intro.html">制度库介绍与使用指南</a>
+    <a href="xihong.html">关于西红精算</a>
   </nav>
 </aside>
 <main class="main" id="top">
@@ -94,5 +105,6 @@
   document.getElementById("cmp-count").textContent = (window.COMPARES || []).length;
 })();
 </script>
+<script src="bgm.js?v=20261203a"></script>
 </body>
 </html>

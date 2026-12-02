@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>制度知识关联图 · 保险精算制度库 · 西红精算</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261202f">
 <style>
   .gwrap { padding: 22px 28px 40px; }
   .g-title { font-family: var(--serif); font-size: 22px; }
@@ -14,12 +14,15 @@
   .lg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
   .lg-item.dim { opacity: .35; }
   .lg-item.active { border-color: var(--red); }
-  #graph { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: #fffdf8; display: block; }
-  .g-node { cursor: pointer; }
-  .g-node:hover circle { stroke: #b53d2e; stroke-width: 2.5; }
+  #graph { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: radial-gradient(ellipse at 30% 18%, #fffef9 0%, #f9f5ea 45%, #f1ebda 100%); display: block; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #graph.dragging { cursor: grabbing; }
+  #graph.grabbable { cursor: grab; }
+  .g-node { cursor: pointer; transition: opacity .25s ease; }
+  .g-node:hover circle { stroke: #b53d2e; stroke-width: 2.5; filter: drop-shadow(0 0 4px rgba(181,61,46,.55)); }
   .g-node:hover text { fill: #b53d2e; }
-  .g-edge { stroke: #c9755f; stroke-width: 1; }
+  .g-edge { stroke: #c9755f; stroke-width: 1; opacity: .8; }
   .g-tip { font-size: 12px; fill: var(--ink-2); pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .g-node { transition: none; } }
 </style>
 </head>
 <body>
@@ -36,7 +39,7 @@
 
 <div class="gwrap">
   <div class="g-title">制度知识关联图</div>
-  <div class="g-sub">节点＝制度（按主题聚类着色）；红线＝替代关系（旧制度 → 新制度）；点击节点查看制度详情；点击图例可聚焦某一主题。</div>
+  <div class="g-sub">节点＝制度（按主题聚类着色）；红线＝替代关系（旧制度 → 新制度）；拖动旋转星空 · 滚轮缩放（文字恒定、节点同步放大）· 悬停点亮 · 点击直达制度详情；点击图例可聚焦并放大某一主题，再次点击取消。</div>
   <div class="legend" id="legend"></div>
   <svg id="graph" viewBox="0 0 1400 1000" role="img"></svg>
 </div>
@@ -47,6 +50,7 @@
 </footer>
 
 <script src="graph-data.js"></script>
-<script src="graph.js"></script>
+<script src="graph.js?v=20261202d"></script>
+<script src="bgm.js?v=20261203a"></script>
 </body>
 </html>
