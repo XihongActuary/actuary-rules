@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>负面清单 · 保险精算制度库</title>
+<link rel="stylesheet" href="style.css?v=20261203a">
+<style>
+  .mod-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .mod-tab { padding: 7px 18px; border-radius: 20px; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-2); font-size: 13.5px; cursor: pointer; }
+  .mod-tab.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .mod-pane { display: none; }
+  .mod-pane.on { display: block; }
+  .mod-intro { background: var(--paper-2); border-left: 3px solid var(--teal); border-radius: 0 10px 10px 0; padding: 12px 18px; font-size: 14px; color: var(--ink-2); line-height: 1.9; margin-bottom: 14px; }
+  .mod-intro b { color: var(--ink); }
+  .kbbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .kbbar a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border: 1px solid rgba(47,107,90,.4); border-radius: 999px; background: var(--card); color: var(--ink-2); font-size: 12.5px; text-decoration: none; }
+  .kbbar a:hover { color: var(--teal); border-color: var(--teal); }
+  .kbbar a .kd { font-size: 11px; color: var(--ink-3); }
+  .framebox { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); margin-bottom: 10px; }
+  .framebox iframe { width: 100%; height: 720px; border: 0; display: block; background: #fff; }
+  .frame-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; background: var(--paper-2); border-bottom: 1px solid var(--line); }
+  .frame-head b { font-size: 13.5px; color: var(--ink); }
+  .frame-head a { font-size: 12px; color: var(--teal); text-decoration: none; white-space: nowrap; }
+  .frame-head a:hover { color: var(--red); }
+  .frame-btn { font-size: 12px; color: var(--ink-2); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 3px 12px; cursor: pointer; white-space: nowrap; }
+  .frame-btn:hover { color: var(--teal); border-color: var(--teal); }
+  .frame-fallback { padding: 14px 18px; }
+  .qalist { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .qalist a { display: block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink-2); font-size: 13px; text-decoration: none; }
+  .qalist a:hover { color: var(--red); border-color: var(--red); }
+  .mod-tip { font-size: 12.5px; color: var(--ink-3); line-height: 1.9; margin: 8px 0 14px; }
+  .ng-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+  .ng-card { border: 1px solid var(--line); border-left: 3px solid var(--red); border-radius: 10px; background: var(--card); padding: 12px 14px; }
+  .ng-card b { font-size: 13.5px; color: var(--ink); display: block; margin-bottom: 4px; }
+  .ng-card p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.75; }
+  .ng-card .ng-ref { margin-top: 6px; font-size: 12px; }
+  .ng-card .ng-ref a { color: var(--teal); text-decoration: none; }
+  .ng-card .ng-ref a:hover { text-decoration: underline; }
+  .fam-card { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 12px 14px; }
+  .fam-card b { font-family: var(--serif); font-size: 14.5px; color: var(--ink); display: block; margin-bottom: 4px; }
+  .fam-card p { margin: 0 0 6px; font-size: 13px; color: var(--ink-2); line-height: 1.75; }
+  .fam-card .fam-links { font-size: 12px; }
+  .fam-card .fam-links a { color: var(--teal); text-decoration: none; margin-right: 8px; }
+  .stage { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 12px 16px; margin-bottom: 10px; }
+  .stage b.st-t { font-size: 14px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .stage b.st-t .st-no { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; background: var(--teal); color: #fff; border-radius: 50%; font-size: 12px; margin-right: 8px; }
+  .stage .st-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stage .st-links a { display: inline-block; font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 2px 12px; text-decoration: none; }
+  .stage .st-links a:hover { color: var(--teal); border-color: var(--teal); }
+  .csm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .csm-card { border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 10px; background: var(--card); padding: 12px 14px; }
+  .csm-card b { font-size: 13.5px; color: var(--ink); display: block; margin-bottom: 4px; }
+  .csm-card p { margin: 0 0 6px; font-size: 13px; color: var(--ink-2); line-height: 1.75; }
+  .csm-card .csm-ref a { font-size: 12px; color: var(--teal); text-decoration: none; }
+  @media (max-width: 640px) { .framebox iframe { height: 560px; } }
+</style>
+</head>
+<body>
+<button class="navbtn" onclick="location.href='index.html'">← 返回制度库</button>
+<aside class="side">
+  <div class="brand">
+    <div class="logo">保险精算制度库</div>
+    <div class="slogan">用数据讲保险 · 用真心做科普</div>
+  </div>
+  <nav class="nav">
+    <div class="grp">检 索</div>
+    <a href="index.html">总览</a>
+    <a href="index.html#topics">专题汇总</a>
+    <a href="index.html#smart">智能查询</a>
+    <a href="index.html#qa">制度问答 AI</a>
+    <a href="compare.html">新旧对比卡</a>
+    <a href="paths.html">岗位学习路径</a>
+    <div class="subgrp">精算工具箱</div>
+    <a class="sub on" href="neglist.html">负面清单</a>
+    <a class="sub" href="plainqa.html">白话问答</a>
+    <a class="sub" href="pricing.html">定价支持</a>
+    <a class="sub" href="metrics.html">监管指标库</a>
+    <a class="sub" href="decision.html">决策支持</a>
+    <a class="sub" href="terms.html">术语词典</a>
+    <a href="resources.html">拓展资源导航</a>
+    <div class="grp">分 类</div>
+    <a href="index.html#cat=公共模块">公共模块（76）</a>
+    <a href="index.html#cat=产品">产品（126）</a>
+    <a href="index.html#cat=评估">评估（17）</a>
+    <a href="index.html#cat=再保险">再保险（5）</a>
+    <a href="index.html#cat=偿付能力">偿付能力（5）</a>
+    <a href="index.html#cat=其他">其他（143）</a>
+    <div class="grp">关 于</div>
+    <a href="intro.html">制度库介绍与使用指南</a>
+    <a href="xihong.html">关于西红精算</a>
+</nav>
+</aside>
+<main class="main" id="top">
+  <div class="kicker">XIHONG ACTUARY · NEGATIVE LIST</div>
+  <h1>负面清单</h1>
+  <div class="sub">产品备案审查高频雷区速览 · 逐条解读——嵌进 ALM / C-ROSS / IFRS17 知识体系，一站式直达</div>
+
+<!-- ================= 负面清单 ================= -->
+  <div class="mod-pane on" id="pane-neglist">
+    <div class="mod-intro"><b>产品负面清单</b>：人身险产品备案审查中的「不能做什么」清单——条款表述、费率厘定、销售宣传的高频雷区都在这里。本页已内置<b>高频雷区速览</b>，需要逐条精读时点「内嵌加载」展开负面清单专页（含逐条解读）。</div>
+    <div class="kbbar">
+      <a href="https://xihongactuary.github.io/product-actuary-kb-detailed/" target="_blank" rel="noopener">产品精算 AI 助手知识库 <span class="kd">19 页</span></a>
+      <a href="https://xihongactuary.github.io/actuary-kb/" target="_blank" rel="noopener">精算师说保险 · 第一季 <span class="kd">科普</span></a>
+      <a href="terms.html#term-%E6%8A%A5%E8%A1%8C%E5%90%88%E4%B8%80">术语 · 报行合一 <span class="kd">本站</span></a>
+      <a href="terms.html#term-%E9%99%84%E5%8A%A0%E8%B4%B9%E7%94%A8%E7%8E%87">术语 · 附加费用率 <span class="kd">本站</span></a>
+      <a href="index.html#cat=产品">本库产品类制度 <span class="kd">126 条</span></a>
+    </div>
+    <div class="framebox" id="fb-neglist">
+      <div class="frame-head"><b>高频雷区速览（依据 2021–2026 历年负面清单）</b><span><button class="frame-btn" data-src="https://xihongactuary.github.io/product-actuary-kb-detailed/negative-list.html">内嵌加载逐条解读</button>　<a href="https://xihongactuary.github.io/product-actuary-kb-detailed/negative-list.html" target="_blank" rel="noopener">新窗口打开 ↗</a></span></div>
+      <div class="frame-fallback">
+        <div class="ng-grid">
+          <div class="ng-card"><b>① 减保规则不明确 / 过于宽松</b><p>增额终身寿的减保条款未写明比例上限、时间限制，或允许基本保额全额减保——历年清单多次点名。</p><div class="ng-ref"><a href="https://xihongactuary.github.io/product-actuary-kb-detailed/negative-list.html">逐条解读 ↗</a>　<a href="detail.html?id=e227">负面清单 2026 版</a></div></div>
+          <div class="ng-card"><b>② 红利演示暗示保证</b><p>分红险演示使用高档假设、把历史红利水平写成未来承诺、用「预期」替代「不保证」表述。</p><div class="ng-ref"><a href="metrics.html#mc-m-demo-rate">利益演示上限 ↗</a>　<a href="detail.html?id=e166">披露规则</a></div></div>
+          <div class="ng-card"><b>③ 万能结算利率宣传越线</b><p>宣传材料把高于保底的结算利率当承诺，或结算利率与账户实际投资收益长期背离。</p><div class="ng-ref"><a href="metrics.html#mc-m-uni-settle">结算利率口径 ↗</a>　<a href="detail.html?id=e210">万能险监管通知</a></div></div>
+          <div class="ng-card"><b>④ 费率可调机制缺失</b><p>长期健康险写「承保至 100 岁」却不写费率调整触发条件与上限——赔付风险敞口无约束。</p><div class="ng-ref"><a href="detail.html?id=e097">健康保险管理办法 ↗</a>　<a href="detail.html?id=e127">短健险规范</a></div></div>
+          <div class="ng-card"><b>⑤ 附加险强制搭售</b><p>主险与附加险捆绑销售、变相强制投保附加险，剥夺客户独立选择权。</p><div class="ng-ref"><a href="detail.html?id=e069">产品开发设计行为通知 ↗</a></div></div>
+          <div class="ng-card"><b>⑥ 现金价值与精算规定不符</b><p>现金价值低于精算规定最低标准、计算口径与备案材料不一致，或减额交清规则表述含糊。</p><div class="ng-ref"><a href="metrics.html#mc-m-cv">现金价值红线 ↗</a>　<a href="detail.html?id=e102">精算规定</a></div></div>
+          <div class="ng-card"><b>⑦ 免赔与给付比例变相减责</b><p>通过超高免赔额、超低给付比例、扩大责任免除等安排实质缩减保障责任。</p><div class="ng-ref"><a href="terms.html#term-%E5%85%8D%E8%B5%94%E9%A2%9D">术语 · 免赔额 ↗</a></div></div>
+          <div class="ng-card"><b>⑧ 报行合一费用口径不符</b><p>备案费用假设与实际执行费用不一致，佣金结构超报备口径——报行合一时代的头号处罚案由。</p><div class="ng-ref"><a href="decision.html#s-s-bhby">报行合一自查清单 ↗</a>　<a href="detail.html?id=e226">银保渠道费用管理</a></div></div>
+        </div>
+      </div>
+      <iframe data-src="https://xihongactuary.github.io/product-actuary-kb-detailed/negative-list.html" title="负面清单逐条解读" style="display:none" loading="lazy"></iframe>
+    </div>
+    <div class="mod-tip">负面清单与本库制度联动：产品报备、费率厘定相关的监管原文，用顶部检索输入「备案」「精算规定」直达；术语口径以术语词典为准。</div>
+  </div>
+
+
+<footer class="colophon">保险精算制度库 · 西红精算 · 仅供学习交流 · 不构成任何合规或投保建议<br>内嵌页面内容以西红精算各知识库发布为准 · 知识星球 <a href="https://t.zsxq.com/Bs0tQ" target="_blank">t.zsxq.com/Bs0tQ</a></footer>
+</main>
+
+<script>
+(function () {
+  // 内嵌加载：点击「内嵌加载」→ fallback 收起、iframe 加载展开；iframe 加载失败 8 秒后自动回退到原生内容
+  document.querySelectorAll(".frame-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var box = btn.closest(".framebox");
+      var fr = box.querySelector("iframe[data-src]");
+      var fb = box.querySelector(".frame-fallback");
+      if (!fr || !fb) return;
+      fb.style.display = "none";
+      fr.style.display = "block";
+      if (!fr.getAttribute("src")) {
+        var timer = setTimeout(function () {
+          fb.style.display = "";
+          fr.style.display = "none";
+          fb.insertAdjacentHTML("afterbegin", '<div class="ng-card" style="border-left-color:var(--amber);margin-bottom:10px"><b>内嵌加载超时</b><p>嵌入页未能在 8 秒内加载（预览面板或网络受限环境会拦截跨站嵌入）。上方原生内容可直接使用，完整版请点右上「新窗口打开」。</p></div>');
+        }, 8000);
+        fr.addEventListener("load", function () { clearTimeout(timer); });
+        fr.src = fr.getAttribute("data-src");
+        btn.textContent = "重新加载内嵌页";
+      }
+    });
+  });
+})();
+</script>
+<script src="bgm.js?v=20261203a"></script>
+</body>
+</html>
