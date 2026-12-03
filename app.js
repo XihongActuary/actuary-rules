@@ -769,7 +769,7 @@
   $("smart-q").addEventListener("keydown", function (ev) { if (ev.key === "Enter") smartAsk(); });
 
   // ---------- 启动 ----------
-  $("gendate").textContent = "制度检索 · 原文下载 · 专题汇总";
+  $("gendate").textContent = "制度是写给所有人的，懂你的人，把方向留给了你";
   // 简介折叠：单条切换（捕获阶段拦截，避免触发行点击）+ 全部展开/收起 + 工具条显隐同步
   // 单一切换按钮：按钮文字始终反映当前列表的真实展开状态
   function syncToggleAll() {
