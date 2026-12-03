@@ -433,7 +433,7 @@
     }).filter(function (x) { return x.s > 0.1; })
       .sort(function (a, b) { return b.s - a.s; })
       .slice(0, 6)
-      .map(function (x) { return x.k; });
+      .map(function (x) { x.k._s = x.s; return x.k; });  // 保留分数供多源统一排序
   }
   // 语料懒加载：核心要点（371 条，viewpoints.js）与制度全文（182 条，fulltext.js）
   var vpLoaded = false;
@@ -504,7 +504,7 @@
     });
   }
   // 问答与智能查询共用的 JSON 输出契约
-  var QA_SYSTEM = "你是保险精算监管制度专家。输出严格 JSON（不要代码块）：{\"answer\":\"直接回答，150字内\",\"sections\":[{\"h\":\"板块标题\",\"items\":[\"要点（末尾括注文号，每条40字内）\"],\"table\":{\"cols\":[],\"rows\":[[]]}}],\"obsolete\":\"废止与替代情况说明，无则空串\",\"related_ids\":[\"制度id\"]}。只依据给定语料，数值必须来自语料并括注文号；语料未覆盖的部分明确说明「语料未涉及」，不得编造文号；废止文件要求单独说明；适合表格的用表格（table 可省略）。为加快返回：sections 最多 3 个，每个板块 items 最多 5 条，表格 rows 最多 8 行，不要输出冗余寒暄与重复内容。";
+  var QA_SYSTEM = "你是保险精算监管制度专家。输出严格 JSON（不要代码块）：{\"answer\":\"直接回答，150字内\",\"sections\":[{\"h\":\"板块标题\",\"items\":[\"要点（每条40字内）\"],\"table\":{\"cols\":[],\"rows\":[[]]}}],\"obsolete\":\"废止与替代情况说明，无则空串\",\"related_ids\":[\"制度id\"]}。多源检索与来源标注：语料未覆盖的部分明确说明「语料未涉及」，不得编造文号；废止文件单独说明；适合表格的用表格（table 可省略）。每条要点末尾标注来源：取自制度语料括注文号；取自「知识库既有解读」括注（知识包）；取自「往期问答参考」括注（往期问答）。多源冲突处理优先级：现行制度语料 > 知识库既有解读 > 往期问答（往期问答可能基于旧数据，仅作口径参考）；冲突时以高优先级为准，并在答案或 obsolete 中简述差异。为加快返回：sections 最多 3 个，每个板块 items 最多 5 条，表格 rows 最多 8 行，不要输出冗余寒暄与重复内容。";
   async function ask() {
     var q = $("qa-q").value.trim();
     if (!q) return;
@@ -552,6 +552,8 @@
         }
       });
       var refs = Object.keys(byId).map(function (id) { return byId[id]; });
+      // 多源统一相关度排序：kbScore 分数（_s）降序，无分数来源（文号直查/全文补入）排后
+      refs.sort(function (a, b) { return (b._s || 0) - (a._s || 0); });
       var ctx = refs.length ? refs.map(function (k) {
         var e = SMART_BYID[k.id] || {};
         var parts = ["【" + k.id + "】《" + k.title + "》文号：" + (e.docno || "无") + "；状态：" + (e.status || "") + "；分类：" + (e.cat1 || "")];
@@ -561,6 +563,12 @@
         if (FT[k.id]) parts.push("原文摘录：" + bestWindow(FT[k.id], q, 3000));
         return parts.join("\n");
       }).join("\n\n====\n\n") : "（未命中明确条目）";
+      // 源二：知识库既有解读（预置知识包）
+      var tps = topTopics(q, 2);
+      var kbCtx = tps.length ? tps.map(topicDigest).join("\n\n") : "";
+      // 源三：往期问答（本机历史）
+      var pqa = topPastQA(q, 2);
+      var pqaCtx = pqa.length ? pqa.map(pastQADigest).join("\n\n") : "";
       // —— 调用 AI ——
       var q0 = Date.now();
       var timer2 = setInterval(function () {
@@ -570,11 +578,15 @@
       slot.textContent = "AI 精读 " + refs.length + " 条制度语料中…";
       log.scrollTop = log.scrollHeight;
       var ep = $("qa-endpoint").value.split("|");
+      var userMsg = "制度语料：\n" + ctx +
+        (kbCtx ? "\n\n知识库既有解读：\n" + kbCtx : "") +
+        (pqaCtx ? "\n\n往期问答参考（本机历史）：\n" + pqaCtx : "") +
+        "\n\n用户问题：" + q;
       callAI(ep, key, {
         model: ep[1],
         messages: [
           { role: "system", content: QA_SYSTEM },
-          { role: "user", content: "制度语料：\n" + ctx + "\n\n用户问题：" + q }
+          { role: "user", content: userMsg }
         ],
         temperature: 0.2, max_tokens: 8000
       }, function (data) {
@@ -585,7 +597,11 @@
         slot.innerHTML = "";
         if (card && card.answer) {
           slot.classList.add("has-card");
-          renderKnowledgeCard(card, "AI 精读 " + refs.length + " 条制度（核心要点+摘要+原文摘录 · " + ep[1] + "）", slot);
+          savePastQA(q, card);
+          var srcParts = ["核心要点+摘要+原文摘录"];
+          if (tps.length) srcParts.push("知识包解读 " + tps.length + " 个");
+          if (pqa.length) srcParts.push("往期问答 " + pqa.length + " 条");
+          renderKnowledgeCard(card, "AI 精读 " + refs.length + " 条制度（" + srcParts.join(" + ") + " · " + ep[1] + "）", slot);
         } else {
           slot.textContent = txt.slice(0, 1200) || "空回复，请重试";
         }
@@ -641,6 +657,65 @@
       if (s > bestS) { bestS = s; best = tp; }
     });
     return bestS >= 5 ? best : null;
+  }
+
+  // 知识包打分取前 N 个（供问答 AI 注入「知识库既有解读」）
+  function topTopics(q, n) {
+    var scored = [];
+    (window.TOPICS || []).forEach(function (tp) {
+      var s = 0;
+      (tp.keywords || []).forEach(function (kw) { if (q.indexOf(kw) >= 0) s += 5; });
+      var tt = (tp.title || "").replace(/（.*/, "");
+      if (tt && q.indexOf(tt) >= 0) s += 8;
+      if (s >= 5) scored.push({ tp: tp, s: s });
+    });
+    scored.sort(function (a, b) { return b.s - a.s; });
+    return scored.slice(0, n).map(function (x) { return x.tp; });
+  }
+
+  // 知识包既有解读 → prompt 段落（限长防膨胀）
+  function topicDigest(tp) {
+    var lines = ['《' + tp.title + '》（知识包 id:' + tp.id + '）'];
+    if (tp.answer) lines.push("核心回答：" + tp.answer);
+    (tp.sections || []).slice(0, 3).forEach(function (sec) {
+      if (sec && sec.h) lines.push("◆ " + sec.h);
+      ((sec && sec.items) || []).slice(0, 4).forEach(function (it) { lines.push("· " + it); });
+    });
+    if (tp.obsolete) lines.push("废止说明：" + tp.obsolete);
+    return lines.join("\n");
+  }
+
+  // ---------- 往期问答（本机 localStorage 历史，第三源） ----------
+  var QA_HIST_KEY = "zhidu-qa-history";
+  function loadPastQA() {
+    try { return JSON.parse(localStorage.getItem(QA_HIST_KEY) || "[]"); } catch (e) { return []; }
+  }
+  function savePastQA(q, card) {
+    try {
+      var hist = loadPastQA();
+      hist.unshift({ q: q, a: (card.answer || "").slice(0, 160), t: Date.now() });
+      localStorage.setItem(QA_HIST_KEY, JSON.stringify(hist.slice(0, 40)));
+    } catch (e) {}
+  }
+  // 往期问答检索：问题 bigram 重合度打分，取前 n 条
+  function topPastQA(q, n) {
+    q = (q || "").toLowerCase().replace(/\s/g, "");
+    if (q.length < 3) return [];
+    var grams = [];
+    for (var j = 0; j < q.length - 1; j++) { var bg = q.slice(j, j + 2); if (grams.indexOf(bg) < 0) grams.push(bg); }
+    return loadPastQA().map(function (h) {
+      var hq = (h.q || "").toLowerCase().replace(/\s/g, "");
+      if (!hq) return { h: h, s: 0 };
+      var c = 0;
+      grams.forEach(function (bg) { if (hq.indexOf(bg) >= 0) c++; });
+      return { h: h, s: c / grams.length };
+    }).filter(function (x) { return x.s >= 0.45; })
+      .sort(function (a, b) { return b.s - a.s; })
+      .slice(0, n)
+      .map(function (x) { return x.h; });
+  }
+  function pastQADigest(h) {
+    return "问：" + h.q + "\n往期核心回答：" + (h.a || "") + (h.t ? "（" + new Date(h.t).toLocaleDateString() + "）" : "");
   }
 
   function renderTopicMenu() {
@@ -827,11 +902,14 @@
           "\n原文摘录：" + bestWindow(ft[id] || "", q, 3000);
       });
       var ep = ($("qa-endpoint").value || "").split("|");
+      // 知识库既有解读注入（topTopics 与 smartAsk 直接命中是同一套打分，注入排除已直接出卡的包——此路径本就是未命中长尾，无需排除）
+      var tps = topTopics(q, 2);
+      var kbCtx = tps.length ? tps.map(topicDigest).join("\n\n") : "";
       callAI(ep, key, {
         model: ($("qa-endpoint").value || "|deepseek-chat").split("|")[1] || "deepseek-chat",
         messages: [
           { role: "system", content: QA_SYSTEM },
-          { role: "user", content: "用户问题：" + q + "\n\n相关制度：\n\n" + parts.join("\n\n====\n\n") }
+          { role: "user", content: "用户问题：" + q + (kbCtx ? "\n\n知识库既有解读：\n" + kbCtx : "") + "\n\n相关制度：\n\n" + parts.join("\n\n====\n\n") }
         ],
         temperature: 0.3, max_tokens: 8000
       }, function (data) {
@@ -843,7 +921,7 @@
           card = JSON.parse(txt.slice(i, j + 1));
         } catch (e2) { card = null; }
         if (card && card.answer) {
-          renderKnowledgeCard(card, "实时 AI 精读 " + top.length + " 篇制度原文（deepseek）", null, backSmartMenu);
+          renderKnowledgeCard(card, "实时 AI 精读 " + top.length + " 篇制度原文" + (tps.length ? " + 知识包解读 " + tps.length + " 个" : "") + "（deepseek）", null, backSmartMenu);
           $("smart-status").textContent = "";
         } else {
           out.innerHTML = '<div class="notecard" style="border-left-color:var(--amber)"><div class="notecard-title" style="color:var(--amber)">AI 返回无法结构化</div><div class="notecard-body">' + esc(txt.slice(0, 1200) || "空回复，请重试") + "</div></div>" +
