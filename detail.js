@@ -14,6 +14,15 @@
   function normDocno(s) {
     return String(s || "").replace(/[（(〔\[]/g, "[").replace(/[）)〕\]]/g, "]").replace(/\s+/g, "");
   }
+
+  // 在线打开链接：Word/Excel 走 Office 在线预览（需公网可访问），PDF/图片浏览器内联直开
+  var OFFICE_RE = /\.(docx?|xlsx?|xlsm)$/i;
+  function openHref(p) {
+    if (OFFICE_RE.test(p)) {
+      return "https://view.officeapps.live.com/op/view.aspx?src=" + encodeURIComponent(new URL(encodeURI(p), location.href).href);
+    }
+    return encodeURI(p);
+  }
   var DOCNO_MAP = {};
   ES.forEach(function (e) { if (e.docno) DOCNO_MAP[normDocno(e.docno)] = e; });
 
@@ -136,11 +145,25 @@
         '　<a href="compare.html#cmp-' + esc(c.id) + '" target="_blank" style="color:#2f6b5a">查看「旧要求 vs 新要求」对照表 →</a></div></div>';
     });
 
-    // ③ 归档原文下载（官方直链暂缺时本 zip 即为归档原文入口）
+    // ③ 归档原文下载 + 在线打开（官方直链暂缺时本 zip 即为归档原文入口）
     if (e.download) {
       var label = e.official_url ? "下载本库归档原文（打包全部文档）" : "下载";
       var files = e.download_files > 1 ? "（含 " + e.download_files + " 个文档）" : "";
-      h += '<div class="btnrow" style="margin-top:14px"><a class="btn primary" href="' + esc(e.download) + '" download>' + label + files + "</a></div>";
+      var btns = '<a class="btn primary" href="' + esc(e.download) + '" download>' + label + files + "</a>";
+      var of = e.open_files || [];
+      if (of.length === 1) {
+        btns += '<a class="btn" target="_blank" rel="noopener" href="' + openHref(of[0][1]) + '">在线打开</a>';
+      } else if (of.length > 1) {
+        btns += '<a class="btn" href="javascript:void(0)" onclick="var x=document.getElementById(\'openlist-' + e.id + '\');x.style.display=x.style.display===\'none\'?\'block\':\'none\';">在线打开（' + of.length + " 个文档）</a>";
+      }
+      h += '<div class="btnrow" style="margin-top:14px">' + btns + "</div>";
+      if (of.length > 1) {
+        h += '<div id="openlist-' + e.id + '" style="display:none;margin-top:10px;padding:10px 14px;background:#faf7f0;border:1px solid #e3ddce;border-radius:8px;font-size:13.5px">' +
+          of.map(function (f) {
+            return '<div style="line-height:2.1"><a target="_blank" rel="noopener" href="' + openHref(f[1]) + '" style="color:#2f6b5a">' + esc(f[0]) + "</a></div>";
+          }).join("") +
+          '<div style="margin-top:6px;font-size:12px;color:#8a8578">PDF/图片浏览器直接预览；Word/Excel 经 Office 在线预览打开（需公网环境）。</div></div>';
+      }
     } else if (e.track === "internal") {
       h += '<div class="btnrow" style="margin-top:14px"><span class="chip dark">内部制度</span><span style="font-size:12.5px;color:#8a8578">本地轨文件不上传线上，请于工作区原始路径调阅</span></div>';
     } else if (!e.official_url) {
