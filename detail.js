@@ -38,6 +38,18 @@
     }
     s = s.replace(/([一-龥A-Za-z]{2,14}[〔\[]\d{4}[〕\]]\d{1,4}号)/g, tryLink);
     s = s.replace(/([一-龥]{2,14}令\d{4}年第\d+号)/g, tryLink);
+    // [文字](网址) 语法 → 文字可点击链接（不显示裸网址）
+    // 先换成占位符再还原：防止裸 URL 规则把生成的 href 属性里的网址二次包裹
+    var stash = [];
+    s = s.replace(/\[([^\[\]]+)\]\((https?:\/\/[^)\s]+)\)/g, function (m, text, url) {
+      stash.push('<a class="extlink" href="' + url + '" target="_blank" rel="noopener">' + text + "</a>");
+      return "\x01MD" + (stash.length - 1) + "\x01";
+    });
+    // 任意 http(s) 外链 → 可点击 <a>
+    s = s.replace(/https?:\/\/[^\s"'<>。，；！？、（）「」『』【〕]+/g, function (m) {
+      return '<a class="extlink" href="' + m + '" target="_blank" rel="noopener">' + m + "</a>";
+    });
+    s = s.replace(/\x01MD(\d+)\x01/g, function (m, i) { return stash[+i]; });
     return s;
   }
   function linkEntry(id, extra) {
@@ -268,6 +280,7 @@
         a.addEventListener("click", function (ev) {
           ev.preventDefault();
           var url = a.getAttribute("data-url");
+          if (!window.RGate || !window.RGate.requireUnlock) { window.open(url, "_blank"); return; }
           window.RGate.requireUnlock("跨库知识库", function () { window.open(url, "_blank"); });
         });
       });
@@ -283,6 +296,7 @@
         a.addEventListener("click", function (ev) {
           ev.preventDefault();
           var url = a.getAttribute("data-url");
+          if (!window.RGate || !window.RGate.requireUnlock) { window.open(url, "_blank"); return; }
           window.RGate.requireUnlock("跨库知识库", function () { window.open(url, "_blank"); });
         });
       });

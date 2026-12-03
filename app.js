@@ -173,9 +173,11 @@
       renderList(arr, (state.cat || "全部分类") + " · 共 " + arr.length + " 条");
     } else if (view === "topics") {
       var mg1 = $("minigraph"); if (mg1) mg1.style.display = "none";
+      $("introbar").style.display = "none"; // 简介行只存在于 #list（总览/分类），非列表视图隐藏工具条，避免遗留的「收起全部简介」点击无反应
       renderTopics();
     } else if (view === "qa") {
       $("list").style.display = "none"; $("stats").style.display = "none"; $("tabs").style.display = "none";
+      $("introbar").style.display = "none";
       var mg2 = $("minigraph"); if (mg2) mg2.style.display = "none";
       $("topics").style.display = "none"; $("resultline").textContent = "";
       $("qaview").style.display = "";
@@ -184,6 +186,7 @@
       if (window.RGate) window.RGate.lockQaView();
     } else if (view === "smart") {
       $("list").style.display = "none"; $("stats").style.display = "none"; $("tabs").style.display = "none";
+      $("introbar").style.display = "none";
       var mg3 = $("minigraph"); if (mg3) mg3.style.display = "none";
       $("topics").style.display = "none"; $("qaview").style.display = "none"; $("resultline").textContent = "";
       $("smartview").style.display = "";
@@ -251,6 +254,18 @@
     }
     s = s.replace(/([一-龥A-Za-z]{2,14}[〔\[]\d{4}[〕\]]\d{1,4}号)/g, tryLink);
     s = s.replace(/([一-龥]{2,14}令\d{4}年第\d+号)/g, tryLink);
+    // [文字](网址) 语法 → 文字可点击链接（不显示裸网址）
+    // 先换成占位符再还原：防止裸 URL 规则把生成的 href 属性里的网址二次包裹
+    var stash = [];
+    s = s.replace(/\[([^\[\]]+)\]\((https?:\/\/[^)\s]+)\)/g, function (m, text, url) {
+      stash.push('<a class="extlink" href="' + url + '" target="_blank" rel="noopener">' + text + "</a>");
+      return "\x01MD" + (stash.length - 1) + "\x01";
+    });
+    // 任意 http(s) 外链 → 可点击 <a>（延伸阅读区的定价实验室等外部页面）
+    s = s.replace(/https?:\/\/[^\s"'<>。，；！？、（）「」『』【〕]+/g, function (m) {
+      return '<a class="extlink" href="' + m + '" target="_blank" rel="noopener">' + m + "</a>";
+    });
+    s = s.replace(/\x01MD(\d+)\x01/g, function (m, i) { return stash[+i]; });
     return s;
   }
   function openDetail(id) {
@@ -280,6 +295,7 @@
       a.addEventListener("click", function (ev) {
         ev.preventDefault();
         var url = a.getAttribute("data-url");
+        if (!window.RGate || !window.RGate.requireUnlock) { window.open(url, "_blank"); return; }
         window.RGate.requireUnlock("跨库知识库", function () { window.open(url, "_blank"); });
       });
     });
@@ -424,19 +440,71 @@
   function loadViewpoints(cb) {
     if (vpLoaded || window.VIEWPOINTS) { vpLoaded = true; cb(window.VIEWPOINTS || {}); return; }
     var s = document.createElement("script");
-    s.src = "viewpoints.js";
+    s.src = "viewpoints.js?v=20261204a";
     s.onload = function () { vpLoaded = true; cb(window.VIEWPOINTS || {}); };
     s.onerror = function () { vpLoaded = true; cb({}); };
     document.head.appendChild(s);
   }
   function vpText(vp) {
     if (!vp) return "";
-    return Object.keys(vp).map(function (cat) {
+    return Object.keys(vp).filter(function (cat) {
+      return cat.charAt(0) !== "_" && vp[cat] && typeof vp[cat].map === "function";
+    }).map(function (cat) {
       return "【" + cat + "】" + vp[cat].map(function (it) { return it.t + "：" + it.v; }).join("；");
     }).join("\n");
   }
+  // 相关性窗口摘录：按问题词定位全文中最相关的段落（而非只取开头 4000 字）
+  function bestWindow(txt, q, len) {
+    txt = (txt || "").replace(/\r/g, "");
+    if (txt.length <= len) return txt;
+    q = (q || "").toLowerCase().replace(/\s/g, "");
+    var grams = [];
+    for (var j = 0; j < q.length - 1; j++) { var bg = q.slice(j, j + 2); if (bg.trim() && grams.indexOf(bg) < 0) grams.push(bg); }
+    if (!grams.length) return txt.slice(0, len);
+    var low = txt.toLowerCase(), step = 300, best = 0, bestPos = 0;
+    for (var pos = 0; pos + len <= txt.length; pos += step) {
+      var win = low.substr(pos, len), c = 0;
+      for (var i = 0; i < grams.length; i++) {
+        var idx = win.indexOf(grams[i]);
+        while (idx >= 0) { c++; idx = win.indexOf(grams[i], idx + 1); }
+      }
+      if (c > best) { best = c; bestPos = pos; }
+    }
+    if (best === 0) return txt.slice(0, len);
+    var start = Math.max(0, bestPos - 120);
+    return "…" + txt.slice(start, start + len) + "…";
+  }
+  // 统一 AI 调用：非 2xx 显式报错（401/402/429）、120 秒超时熔断
+  function callAI(ep, key, payload, onDone, onFail) {
+    var ctrl = (typeof AbortController === "function") ? new AbortController() : null;
+    var aborted = false;
+    if (ctrl) setTimeout(function () { aborted = true; ctrl.abort(); }, 120000);
+    fetch(ep[0], {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          var m = (d && d.error && d.error.message) || ("HTTP " + r.status);
+          throw new Error("端点返回 " + r.status + "：" + m +
+            (r.status === 401 ? "（Key 无效或未授权，请检查 Key）" : "") +
+            (r.status === 402 ? "（DeepSeek 账户余额不足）" : "") +
+            (r.status === 429 ? "（请求过频或服务限流，请稍后重试）" : ""));
+        });
+      }
+      return r.json();
+    }).then(onDone).catch(function (err) {
+      var hint;
+      if (aborted) hint = "等待超时（120 秒）——DeepSeek 服务拥堵或本地网络异常，请稍后重试，或点「测试连接」排查";
+      else if (err.message === "Failed to fetch") hint = "浏览器层请求未发出——多为插件拦截/代理/网络问题，点「测试连接」定位，或换无痕窗口试";
+      else hint = err.message;
+      onFail(hint);
+    });
+  }
   // 问答与智能查询共用的 JSON 输出契约
-  var QA_SYSTEM = "你是保险精算监管制度专家。输出严格 JSON（不要代码块）：{\"answer\":\"直接回答，200字内\",\"sections\":[{\"h\":\"板块标题\",\"items\":[\"要点（末尾括注文号）\"],\"table\":{\"cols\":[],\"rows\":[[]]}}],\"obsolete\":\"废止与替代情况说明，无则空串\",\"related_ids\":[\"制度id\"]}。只依据给定语料，数值必须来自语料并括注文号；语料未覆盖的部分明确说明「语料未涉及」，不得编造文号；废止文件要求单独说明；适合表格的用表格。";
+  var QA_SYSTEM = "你是保险精算监管制度专家。输出严格 JSON（不要代码块）：{\"answer\":\"直接回答，150字内\",\"sections\":[{\"h\":\"板块标题\",\"items\":[\"要点（末尾括注文号，每条40字内）\"],\"table\":{\"cols\":[],\"rows\":[[]]}}],\"obsolete\":\"废止与替代情况说明，无则空串\",\"related_ids\":[\"制度id\"]}。只依据给定语料，数值必须来自语料并括注文号；语料未覆盖的部分明确说明「语料未涉及」，不得编造文号；废止文件要求单独说明；适合表格的用表格（table 可省略）。为加快返回：sections 最多 3 个，每个板块 items 最多 5 条，表格 rows 最多 8 行，不要输出冗余寒暄与重复内容。";
   async function ask() {
     var q = $("qa-q").value.trim();
     if (!q) return;
@@ -455,61 +523,82 @@
     slot.textContent = "检索制度语料中…";
     log.appendChild(slot);
     log.scrollTop = log.scrollHeight;
-    loadViewpoints(function (VP) {
-      loadFulltext(function (ft) {
-        var hits = kbScore(q);
-        var byId = {};
-        hits.forEach(function (k) { byId[k.id] = k; });
-        // 全文命中的条目补入上下文（摘要检索漏掉的）
-        ftTopK(q, ft, 4).forEach(function (id) {
-          if (!byId[id] && SMART_BYID[id]) {
-            byId[id] = { id: id, title: SMART_BYID[id].name, content: SMART_BYID[id].note || "" };
+    // 语料并行加载 + 计时反馈
+    var t0 = Date.now();
+    var timer = setInterval(function () {
+      var s = Math.round((Date.now() - t0) / 1000);
+      slot.textContent = "语料准备中…（已 " + s + " 秒）";
+    }, 1000);
+    var VP = null, FT = null, done = 0;
+    function runAI() {
+      clearInterval(timer);
+      // —— 检索与语料组装（在 runAI 内同步完成，避免任何时序竞态）——
+      var hits = kbScore(q);
+      var byId = {};
+      hits.forEach(function (k) { byId[k.id] = k; });
+      // 文号直查：问题含完整文号时从元数据直接补入
+      var dn = q.replace(/[〔〕\[\]（）()\s]/g, "");
+      if (dn.length >= 6) {
+        ES.forEach(function (e) {
+          if (!byId[e.id] && e.docno && dn.indexOf(e.docno.replace(/[〔〕\[\]（）()]/g, "")) >= 0) {
+            byId[e.id] = { id: e.id, title: e.name, content: e.note || "" };
           }
         });
-        var refs = Object.keys(byId).map(function (id) { return byId[id]; });
-        var ctx = refs.length ? refs.map(function (k) {
-          var e = SMART_BYID[k.id] || {};
-          var parts = ["【" + k.id + "】《" + k.title + "》文号：" + (e.docno || "无") + "；状态：" + (e.status || "") + "；分类：" + (e.cat1 || "")];
-          var vp = vpText(VP[k.id]);
-          if (vp) parts.push("核心要点：" + vp);
-          if (k.content) parts.push("摘要要点：" + k.content);
-          if (ft[k.id]) parts.push("原文摘录：" + ft[k.id].slice(0, 4000));
-          return parts.join("\n");
-        }).join("\n\n====\n\n") : "（未命中明确条目）";
-        var ep = $("qa-endpoint").value.split("|");
-        slot.textContent = "AI 精读 " + refs.length + " 条制度语料中…（约 20-60 秒）";
-        log.scrollTop = log.scrollHeight;
-        fetch(ep[0], {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-          body: JSON.stringify({
-            model: ep[1],
-            messages: [
-              { role: "system", content: QA_SYSTEM },
-              { role: "user", content: "制度语料：\n" + ctx + "\n\n用户问题：" + q }
-            ],
-            temperature: 0.2
-          })
-        }).then(function (r) { return r.json(); }).then(function (data) {
-          var txt = data.choices && data.choices[0].message.content || "";
-          var card = null;
-          try { card = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1)); } catch (e2) { card = null; }
-          slot.innerHTML = "";
-          if (card && card.answer) {
-            slot.classList.add("has-card");
-            renderKnowledgeCard(card, "AI 精读 " + refs.length + " 条制度（核心要点+摘要+原文摘录 · " + ep[1] + "）", slot);
-          } else {
-            slot.textContent = txt.slice(0, 1200) || "空回复，请重试";
-          }
-          log.scrollTop = log.scrollHeight;
-        }).catch(function (err) {
-          var hint = err.message === "Failed to fetch"
-            ? "浏览器层请求未发出，多为插件拦截/代理或网络问题——点上方「测试连接」定位，或换无痕窗口试"
-            : err.message;
-          slot.textContent = "调用失败：" + hint + "（端点：" + ep[0] + "）";
-        });
+      }
+      // 全文命中的条目补入上下文（摘要检索漏掉的）
+      ftTopK(q, FT, 4).forEach(function (id) {
+        if (!byId[id] && SMART_BYID[id]) {
+          byId[id] = { id: id, title: SMART_BYID[id].name, content: SMART_BYID[id].note || "" };
+        }
       });
-    });
+      var refs = Object.keys(byId).map(function (id) { return byId[id]; });
+      var ctx = refs.length ? refs.map(function (k) {
+        var e = SMART_BYID[k.id] || {};
+        var parts = ["【" + k.id + "】《" + k.title + "》文号：" + (e.docno || "无") + "；状态：" + (e.status || "") + "；分类：" + (e.cat1 || "")];
+        var vp = vpText(VP[k.id]);
+        if (vp) parts.push("核心要点：" + vp);
+        if (k.content) parts.push("摘要要点：" + k.content);
+        if (FT[k.id]) parts.push("原文摘录：" + bestWindow(FT[k.id], q, 3000));
+        return parts.join("\n");
+      }).join("\n\n====\n\n") : "（未命中明确条目）";
+      // —— 调用 AI ——
+      var q0 = Date.now();
+      var timer2 = setInterval(function () {
+        var s = Math.round((Date.now() - q0) / 1000);
+        slot.textContent = "AI 精读 " + refs.length + " 条制度语料中…（已 " + s + " 秒）";
+      }, 1000);
+      slot.textContent = "AI 精读 " + refs.length + " 条制度语料中…";
+      log.scrollTop = log.scrollHeight;
+      var ep = $("qa-endpoint").value.split("|");
+      callAI(ep, key, {
+        model: ep[1],
+        messages: [
+          { role: "system", content: QA_SYSTEM },
+          { role: "user", content: "制度语料：\n" + ctx + "\n\n用户问题：" + q }
+        ],
+        temperature: 0.2, max_tokens: 8000
+      }, function (data) {
+        clearInterval(timer2);
+        var txt = data.choices && data.choices[0].message.content || "";
+        var card = null;
+        try { card = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1)); } catch (e2) { card = null; }
+        slot.innerHTML = "";
+        if (card && card.answer) {
+          slot.classList.add("has-card");
+          renderKnowledgeCard(card, "AI 精读 " + refs.length + " 条制度（核心要点+摘要+原文摘录 · " + ep[1] + "）", slot);
+        } else {
+          slot.textContent = txt.slice(0, 1200) || "空回复，请重试";
+        }
+        log.scrollTop = log.scrollHeight;
+      }, function (hint) {
+        clearInterval(timer2);
+        slot.textContent = "调用失败：" + hint;
+        log.scrollTop = log.scrollHeight;
+      });
+    }
+    function loaded() { if (++done === 2) setTimeout(runAI, 0); }
+    loadViewpoints(function (v) { VP = v || {}; loaded(); });
+    loadFulltext(function (f) { FT = f || {}; loaded(); });
   }
   window.ask = ask;
   $("qa-q").addEventListener("keydown", function (ev) { if (ev.key === "Enter") ask(); });
@@ -529,6 +618,18 @@
   var SMART_BYID = {};
   ES.forEach(function (e) { SMART_BYID[e.id] = e; });
   var smartFT = null;   // 全文语料懒加载缓存
+  var smartLastFilter = "";  // 进卡片前的知识包过滤条件（返回时恢复）
+
+  // 卡片返回：重建知识包菜单并恢复过滤条件
+  function backSmartMenu() {
+    renderTopicMenu();
+    var f = $("topic-filter");
+    if (f && smartLastFilter) {
+      f.value = smartLastFilter;
+      try { f.dispatchEvent(new Event("input")); } catch (e3) {}
+    }
+    window.scrollTo(0, 0);
+  }
 
   function matchTopic(q) {
     var best = null, bestS = 0;
@@ -577,8 +678,10 @@
       Array.prototype.forEach.call($("topic-groups").querySelectorAll(".topic-chip"), function (el) {
         el.onclick = function () {
           var tp = TOPICS[+el.getAttribute("data-i")];
+          var f = $("topic-filter");
+          smartLastFilter = f ? f.value : "";
           $("smart-q").value = tp.title;
-          renderKnowledgeCard(tp, "预置知识包 · " + (tp.generated || "") + " · 精读 " + (tp.related_ids || []).length + " 篇制度原文");
+          renderKnowledgeCard(tp, "预置知识包 · " + (tp.generated || "") + " · 精读 " + (tp.related_ids || []).length + " 篇制度原文", null, backSmartMenu);
         };
       });
     }
@@ -615,9 +718,10 @@
     });
   }
 
-  function renderKnowledgeCard(card, sourceLabel, container) {
+  function renderKnowledgeCard(card, sourceLabel, container, backFn) {
     var out = container || $("smart-out");
-    var h = '<div class="notecard"><div class="notecard-title">核心回答</div><div class="notecard-body">' + linkifyNote(card.answer || "") + "</div></div>";
+    var backHtml = backFn ? '<div style="margin:2px 0 12px"><span id="card-back" style="color:var(--teal);cursor:pointer;font-size:13.5px;font-weight:600">← 返回智能查询</span></div>' : "";
+    var h = backHtml + '<div class="notecard"><div class="notecard-title">核心回答</div><div class="notecard-body">' + linkifyNote(card.answer || "") + "</div></div>";
     (card.sections || []).forEach(function (sec) {
       h += '<div class="ksec"><h3>' + esc(sec.h || "") + "</h3>";
       if (sec.items && sec.items.length) {
@@ -638,6 +742,11 @@
     h += '<div class="hintline">依据：' + esc(sourceLabel || "") + " · 以官方发布为准，重要决策请核对原文</div>";
     out.innerHTML = h;
     bindRefList(out);
+    // 返回按钮：回到点击前的智能查询菜单（含过滤条件）
+    if (backFn) {
+      var bk = out.querySelector("#card-back");
+      if (bk) bk.onclick = backFn;
+    }
     // 卡内文号引用点击跳详情
     Array.prototype.forEach.call(out.querySelectorAll(".doclink"), function (el) {
       el.onclick = function () { openDetail(el.getAttribute("data-id")); };
@@ -647,7 +756,7 @@
   function loadFulltext(cb) {
     if (smartFT) { cb(smartFT); return; }
     var s = document.createElement("script");
-    s.src = "fulltext.js";
+    s.src = "fulltext.js?v=20261204a";
     s.onload = function () { smartFT = window.FULLTEXT || {}; cb(smartFT); };
     s.onerror = function () { smartFT = {}; cb(smartFT); };
     document.head.appendChild(s);
@@ -684,61 +793,69 @@
     return scored.slice(0, k).map(function (x) { return x[1]; });
   }
 
-  function degradeList(q, why) {
+  function degradeList(q, why, backFn) {
     var out = $("smart-out");
     var idx = search(q) || [];
     var ids = idx.map(function (i) { return ES[i].id; });
     out.innerHTML = '<div class="notecard" style="border-left-color:var(--amber)"><div class="notecard-title" style="color:var(--amber)">检索降级模式</div><div class="notecard-body">' +
       esc(why) + "以下为命中的制度清单（现行/废止分列）；点击条目查看详情与备注导读。</div></div>" +
+      (backFn ? '<div style="margin:10px 0"><span id="card-back" style="color:var(--teal);cursor:pointer;font-size:13.5px;font-weight:600">← 返回智能查询</span></div>' : "") +
       '<div class="ksec">' + renderRefList(ids) + "</div>";
     bindRefList(out);
+    if (backFn) {
+      var bk = out.querySelector("#card-back");
+      if (bk) bk.onclick = backFn;
+    }
     $("smart-status").textContent = "";
   }
 
   function realtimeSmart(q, key) {
     var out = $("smart-out");
-    $("smart-status").textContent = "AI 精读相关制度原文中…（约 20-60 秒）";
+    var t0 = Date.now();
+    var timer = setInterval(function () {
+      var s = Math.round((Date.now() - t0) / 1000);
+      $("smart-status").textContent = "AI 精读相关制度原文中…（已 " + s + " 秒）";
+    }, 1000);
+    $("smart-status").textContent = "AI 精读相关制度原文中…";
     out.innerHTML = "";
     loadFulltext(function (ft) {
       var top = ftTopK(q, ft, 6);
-      if (!top.length) { degradeList(q, "未在制度全文中找到相关内容。"); return; }
+      if (!top.length) { clearInterval(timer); degradeList(q, "未在制度全文中找到相关内容。", backSmartMenu); return; }
       var parts = top.map(function (id) {
         var e = SMART_BYID[id];
         return "【" + id + "】名称《" + e.name + "》；文号：" + (e.docno || "无") + "；状态：" + e.status +
-          "\n原文摘录：" + (ft[id] || "").slice(0, 6000);
+          "\n原文摘录：" + bestWindow(ft[id] || "", q, 3000);
       });
-      var body = JSON.stringify({
+      var ep = ($("qa-endpoint").value || "").split("|");
+      callAI(ep, key, {
         model: ($("qa-endpoint").value || "|deepseek-chat").split("|")[1] || "deepseek-chat",
         messages: [
           { role: "system", content: QA_SYSTEM },
           { role: "user", content: "用户问题：" + q + "\n\n相关制度：\n\n" + parts.join("\n\n====\n\n") }
         ],
-        temperature: 0.3, max_tokens: 16000
+        temperature: 0.3, max_tokens: 8000
+      }, function (data) {
+        clearInterval(timer);
+        var txt = data.choices && data.choices[0].message.content || "";
+        var card = null;
+        try {
+          var i = txt.indexOf("{"), j = txt.lastIndexOf("}");
+          card = JSON.parse(txt.slice(i, j + 1));
+        } catch (e2) { card = null; }
+        if (card && card.answer) {
+          renderKnowledgeCard(card, "实时 AI 精读 " + top.length + " 篇制度原文（deepseek）", null, backSmartMenu);
+          $("smart-status").textContent = "";
+        } else {
+          out.innerHTML = '<div class="notecard" style="border-left-color:var(--amber)"><div class="notecard-title" style="color:var(--amber)">AI 返回无法结构化</div><div class="notecard-body">' + esc(txt.slice(0, 1200) || "空回复，请重试") + "</div></div>" +
+            '<div style="margin:10px 0"><span id="card-back" style="color:var(--teal);cursor:pointer;font-size:13.5px;font-weight:600">← 返回智能查询</span></div>';
+          var bk = out.querySelector("#card-back");
+          if (bk) bk.onclick = backSmartMenu;
+          $("smart-status").textContent = "";
+        }
+      }, function (hint) {
+        clearInterval(timer);
+        degradeList(q, "AI 调用失败（" + hint + "）。", backSmartMenu);
       });
-      var ep = ($("qa-endpoint").value || "").split("|");
-      fetch(ep[0], { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key }, body: body })
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          var txt = data.choices && data.choices[0].message.content || "";
-          var card = null;
-          try {
-            var i = txt.indexOf("{"), j = txt.lastIndexOf("}");
-            card = JSON.parse(txt.slice(i, j + 1));
-          } catch (e2) { card = null; }
-          if (card && card.answer) {
-            renderKnowledgeCard(card, "实时 AI 精读 " + top.length + " 篇制度原文（deepseek）");
-            $("smart-status").textContent = "";
-          } else {
-            out.innerHTML = '<div class="notecard" style="border-left-color:var(--amber)"><div class="notecard-title" style="color:var(--amber)">AI 返回无法结构化</div><div class="notecard-body">' + esc(txt.slice(0, 1200) || "空回复，请重试") + "</div></div>";
-            $("smart-status").textContent = "";
-          }
-        })
-        .catch(function (err) {
-          var hint = err.message === "Failed to fetch"
-            ? "浏览器层请求未发出（插件拦截/代理/网络），请到「制度问答 AI」页点「测试连接」定位"
-            : err.message;
-          degradeList(q, "AI 调用失败（" + hint + "）。");
-        });
     });
   }
 
@@ -746,21 +863,23 @@
     var q = $("smart-q").value.trim();
     if (!q) return;
     var out = $("smart-out");
+    var f = $("topic-filter");
+    smartLastFilter = f ? f.value : "";
     out.innerHTML = '<div class="hintline">查询中…</div>';
     var tp = matchTopic(q);
     if (tp) {
       $("smart-status").textContent = "命中预置知识包";
-      renderKnowledgeCard(tp, "预置知识包 · " + (tp.generated || "") + " · 精读 " + (tp.related_ids || []).length + " 篇制度原文");
+      renderKnowledgeCard(tp, "预置知识包 · " + (tp.generated || "") + " · 精读 " + (tp.related_ids || []).length + " 篇制度原文", null, backSmartMenu);
       return;
     }
     // 长尾问题 → 实时 AI（口令门 + Key 门）
     if (window.RGate && !window.RGate.unlocked()) {
-      degradeList(q, "AI 深度解读需输入阅读口令解锁（知识星球置顶帖或公众号后台回复「口令」获取）。");
+      degradeList(q, "AI 深度解读需输入阅读口令解锁（知识星球置顶帖或公众号后台回复「口令」获取）。", backSmartMenu);
       return;
     }
     var key = localStorage.getItem("zhidu-qa-key");
     if (!key) {
-      degradeList(q, "实时 AI 解读需配置 API Key（可在「制度问答 AI」页配置）。");
+      degradeList(q, "实时 AI 解读需配置 API Key（可在「制度问答 AI」页配置）。", backSmartMenu);
       return;
     }
     realtimeSmart(q, key);
@@ -770,6 +889,9 @@
 
   // ---------- 启动 ----------
   $("gendate").textContent = "制度是写给所有人的，懂你的人，把方向留给了你";
+  // 空闲预载：页面打开 4 秒后后台拉取问答语料（viewpoints + fulltext），首次 AI 提问零等待
+  setTimeout(function () { loadViewpoints(function () {}); }, 4000);
+  setTimeout(function () { loadFulltext(function () {}); }, 4500);
   // 简介折叠：单条切换（捕获阶段拦截，避免触发行点击）+ 全部展开/收起 + 工具条显隐同步
   // 单一切换按钮：按钮文字始终反映当前列表的真实展开状态
   function syncToggleAll() {

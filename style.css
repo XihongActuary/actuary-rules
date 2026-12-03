@@ -177,14 +177,16 @@ h1 { font-family: var(--serif); font-size: 26px; font-weight: 500; margin-bottom
 .row-sub { font-size: 12.5px; color: #8a8578; margin-top: 5px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .kbnet { margin: 4px 0 8px; }
 .kbnet-row { margin: 7px 0; line-height: 1.6; }
-.kbnet-row .xkb { color: var(--teal); font-weight: 700; border-bottom: 1px dashed rgba(47,107,90,.5); cursor: pointer; }
-.kbnet-row .xkb:hover { color: var(--red); border-bottom-color: var(--red); }
+.kbnet-row .xkb, .notecard-body .xkb { color: var(--teal); font-weight: 700; border-bottom: 1px dashed rgba(47,107,90,.5); cursor: pointer; }
+.kbnet-row .xkb:hover, .notecard-body .xkb:hover { color: var(--red); border-bottom-color: var(--red); }
 .kbnet-desc { font-size: 12.5px; color: #8a8578; margin-left: 10px; }
 /* 独立详情页 */
 .page { max-width: 860px; margin: 26px auto 60px; padding: 0 18px; }
 #d-content h1 { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 24px; color: var(--ink); margin: 6px 0 8px; line-height: 1.45; }
 .doclink-x { color: var(--teal); font-weight: 700; border-bottom: 1px dashed rgba(47,107,90,.5); }
 .doclink-x:hover { color: var(--red); border-bottom-color: var(--red); }
+.extlink { color: var(--teal); font-weight: 700; border-bottom: 1px dashed rgba(47,107,90,.5); cursor: pointer; word-break: break-all; }
+.extlink:hover { color: var(--red); border-bottom-color: var(--red); }
 .entry-ref { display: block; padding: 7px 0; color: var(--ink); text-decoration: none; border-bottom: 1px dashed var(--line); font-size: 14px; }
 .entry-ref:hover b { color: var(--red); }
 .entry-ref .ref-meta { color: #8a8578; font-size: 12.5px; margin-left: 8px; }
@@ -242,7 +244,7 @@ h1 { font-family: var(--serif); font-size: 26px; font-weight: 500; margin-bottom
 .km-item { padding: 9px 0; border-bottom: 1px dashed var(--line); }
 .km-item:last-child { border-bottom: none; }
 .km-lib { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 4px; font-size: 11px; background: #faeeda; color: #854f0b; }
-.km-title { font-size: 14px; font-weight: 500; color: var(--teal); }
+.km-title { font-size: 14px; font-weight: 500; color: var(--teal); cursor: pointer; }
 .km-title:hover { color: var(--red); }
 .km-desc { font-size: 12.5px; color: #8a8578; margin-top: 2px; }
 
